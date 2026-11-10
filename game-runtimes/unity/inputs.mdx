@@ -8,6 +8,10 @@ import LegacyDataBindingNotice from '/snippets/unity/legacy-databinding-notice.m
 
 <LegacyDataBindingNotice subject="Inputs" />
 
+<Note>
+  State machine inputs are only available with the sync API, in a **Rive Panel** with its **Threading Mode** set to **Main Thread**.
+</Note>
+
 ## Accessing inputs
 
 There are three input types, each extends `SMIInput` (State Machine Input):
@@ -67,9 +71,9 @@ Retrieve a list of all `SMIInputs`:
 
 ```csharp
 var inputs = m_riveStateMachine.Inputs();
-foreach (var input in inputs)
+for (int i = 0; i < inputs.Count; i++)
 {
-    switch (input)
+    switch (inputs[i])
     {
         case SMITrigger smiTrigger:
         {

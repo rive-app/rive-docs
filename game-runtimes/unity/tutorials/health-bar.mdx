@@ -66,6 +66,10 @@ The demo file was built with responsiveness in mind, so we also set the `Fit` mo
 
 Create a C# script named `HealthBarController.cs`. This is a wrapper script that will be used to control the health bar from your gameplay code.
 
+<Note>
+  This tutorial uses the sync API, which is what a **Rive Panel** gives you with its default **Main Thread** threading mode. To use the async API instead, see the **Async API** tabs in [Data Binding](/game-runtimes/unity/data-binding) and [Sync and async APIs](/game-runtimes/unity/fundamentals#sync-and-async-apis).
+</Note>
+
 Why use a wrapper script? Even though you *can* access Rive view model instance properties anywhere in your project, it's usually better to keep that logic in one place because:
 
 - **It keeps the rest of your code Rive-agnostic**: your gameplay scripts can call `Damage()` / `Heal()` without knowing about view models, property names, or widget lifecycle.

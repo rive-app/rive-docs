@@ -3,9 +3,7 @@ title: 'Components'
 description: ''
 ---
 
-The Rive Unity package includes components to help you integrate Rive into your project quickly and easily. These components are a high-level abstraction over the [low-level API](/game-runtimes/unity/fundamentals), handling rendering and pointer input, and providing a unified way of working with Rive across render pipelines.
-
-We recommend working with these components unless you have specific rendering needs or need more control over where Rive fits into your graphics pipeline, in which case you can use the low-level API.
+The Rive Unity package includes components to help you integrate Rive into your project quickly and easily. These components handle loading, rendering, and pointer input, and provide a unified way of working with Rive across render pipelines. Your scripts work with the files, artboards, and state machines they load through the [sync or async API](/game-runtimes/unity/fundamentals#sync-and-async-apis).
 
 ## Rive Panel
 
@@ -27,6 +25,7 @@ Create an instance: Right-click in the scene hierarchy `→ Rive → Rive Panel`
 | --- | --- |
 | Custom Render Target Strategy | The strategy to use for rendering the panel. By default, each panel renders to a single RenderTexture that matches the panel's dimensions. You can provide a different strategy to render to a pool of textures or share a texture between panels. |
 | Update Mode | Controls how the panel updates widgets: `Auto` for automatic updates each frame, or `Manual` for explicit control through `Tick()`. |
+| Threading Mode | Where the panel's Rive work happens, and so which API its widgets give you. `Main Thread` (default) waits for Rive's work within the frame and gives you the sync API. `Background Thread` runs Rive's work on its own thread so the frame never waits, and gives you the async API. Set it before the panel's widgets load. See [Sync and async APIs](/game-runtimes/unity/fundamentals#sync-and-async-apis). |
 | Disable Editor Preview | Use this to prevent the panel from rendering in Edit mode in the Unity Editor |
 | Draw Optimization | Controls when the panel redraws its render texture. `Draw When Changed` (default) redraws only when an artboard changed, or when Unity triggers a redraw such as a layout or size change. `Always Draw` redraws every frame. Panels that share an atlas render target redraw every frame if any of them uses `Always Draw`. |
 | Multitouch Support | When `Disabled`, the panel collapses all input to a single pointer for legacy behavior. When `Enabled`, multiple pointers are tracked independently. |
@@ -85,9 +84,12 @@ Create an instance: Right-click in the scene hierarchy `→ Rive → Widgets →
 
 | Name | Description |
 | --- | --- |
-| File | The currently loaded Rive file instance. |
-| Artboard | The currently loaded artboard instance. |
-| State Machine | The currently loaded state machine instance. |
+| File | The currently loaded Rive file instance, in a `Main Thread` panel. Null otherwise. |
+| Artboard | The currently loaded artboard instance, in a `Main Thread` panel. Null otherwise. |
+| State Machine | The currently loaded state machine instance, in a `Main Thread` panel. Null otherwise. |
+| FileHandle | The currently loaded Rive file, in a `Background Thread` panel. Null otherwise. The widget owns it. |
+| ArtboardHandle | The currently loaded artboard, in a `Background Thread` panel. Null otherwise. The widget owns it. |
+| StateMachineHandle | The currently loaded state machine, in a `Background Thread` panel. Null otherwise. The widget owns it. |
 | Status | Current status of the widget (Uninitialized, Loading, Loaded, Error) |
 | BindingMode | Determines how the widget should handle binding to a ViewModel instance: Auto Bind Default, Auto Bind Selected, or Manual. Auto Bind modes also bind default instances for any [global view models](/game-runtimes/unity/data-binding#global-view-models) in the file. |
 | ViewModelInstanceName | The name of the ViewModel instance to bind to when BindingMode is set to Auto Bind Selected. |
@@ -98,18 +100,20 @@ Create an instance: Right-click in the scene hierarchy `→ Rive → Widgets →
 | --- | --- |
 | OnRiveEventReported | Triggered when a Rive event is reported from the Rive graphic. |
 | OnWidgetStatusChanged | Triggered when the widget's status changes (e.g., from Loading to Loaded, or Error). |
+| OnError | Triggered on the main thread when a load fails. In a `Background Thread` panel, also triggered when a problem is found after a handle call returned, like a property path that doesn't exist. |
 
 **Public Methods**
 
 | Name | Description |
 | --- | --- |
-| Load(File file) | Loads a Rive file using the default artboard and state machine. |
-| Load(File file, string artboardName, string stateMachineName) | Loads a Rive file with specified artboard and state machine.  |
+| Load(ILoadedFile file) | Loads a Rive file using the default artboard and state machine. Accepts a `File` or a `FileHandle`, in either kind of panel. |
+| Load(ILoadedFile file, string artboardName, string stateMachineName) | Loads a Rive file with specified artboard and state machine. Accepts a `File` or a `FileHandle`, in either kind of panel. |
 | Load(Asset asset) | Loads from a Rive asset using the default artboard and state machine. The Rive Widget manages the lifecycle of the loaded file and cleans up the file when the widget is destroyed or when a new asset is passed in. |
 | Load(Asset asset, string artboardName, string stateMachineName) | Loads from a Rive asset with specified artboard and state machine. The Rive Widget manages the lifecycle of the loaded file and cleans up the file when the widget is destroyed or when a new asset is passed in. |
+| LoadAsync(...) | Takes the same arguments as each `Load` method, and returns a `Future` that finishes once the widget has loaded or failed to. In a `Main Thread` panel, it's already finished when it returns. |
 
 <Warning>
- If you use any Load methods that accept a `File` instance, you're responsible for disposing of the File instance when you no longer need it. This is not the case when loading from an `Asset`  as the Rive Widget manages the lifecycle of the underlying file (loading and disposing).
+ If you use any Load methods that accept a `File` or `FileHandle`, you're responsible for disposing of it when you no longer need it. This is not the case when loading from an `Asset`  as the Rive Widget manages the lifecycle of the underlying file (loading and disposing).
 </Warning>
 
 ## Procedural Rive Widget
