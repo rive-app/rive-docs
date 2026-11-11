@@ -67,7 +67,7 @@ The demo file was built with responsiveness in mind, so we also set the `Fit` mo
 Create a C# script named `HealthBarController.cs`. This is a wrapper script that will be used to control the health bar from your gameplay code.
 
 <Note>
-  This tutorial uses the sync API, which is what a **Rive Panel** gives you with its default **Main Thread** threading mode. To use the async API instead, see the **Async API** tabs in [Data Binding](/game-runtimes/unity/data-binding) and [Sync and async APIs](/game-runtimes/unity/fundamentals#sync-and-async-apis).
+  The code in this step has a tab for each API. Use the **Sync API** tabs if your **Rive Panel**'s **Threading Mode** is **Main Thread** (the default), or the **Async API** tabs if it's **Background Thread**. See [Sync and async APIs](/game-runtimes/unity/fundamentals#sync-and-async-apis).
 </Note>
 
 Why use a wrapper script? Even though you *can* access Rive view model instance properties anywhere in your project, it's usually better to keep that logic in one place because:
@@ -79,38 +79,83 @@ Why use a wrapper script? Even though you *can* access Rive view model instance 
 
 Start by adding references to the widget and the property names we'll look up in the Rive file.
 
-```csharp
-using System;
-using Rive;
-using Rive.Components;
-using UnityEngine;
-using UnityEngine.Events;
+<Tabs>
+  <Tab title="Sync API">
+    ```csharp
+    using System;
+    using Rive;
+    using Rive.Components;
+    using UnityEngine;
+    using UnityEngine.Events;
 
-public class HealthBarController : MonoBehaviour
-{
-    [Header("Rive")]
-    [Tooltip("The Rive Widget that is displaying your health bar file.")]
-    [SerializeField] private RiveWidget m_riveWidget;
+    public class HealthBarController : MonoBehaviour
+    {
+        [Header("Rive")]
+        [Tooltip("The Rive Widget that is displaying your health bar file.")]
+        [SerializeField] private RiveWidget m_riveWidget;
 
-    [Header("Initial health")]
-    [Tooltip("Initial health applied when the widget finishes loading.")]
-    [SerializeField] private float m_startingHealth = 100f;
+        [Header("Initial health")]
+        [Tooltip("Initial health applied when the widget finishes loading.")]
+        [SerializeField] private float m_startingHealth = 100f;
 
-    [Header("ViewModel Property Names")]
-    [Tooltip("ViewModel Number property name used by the Rive file.")]
-    [SerializeField] private string m_healthPropertyName = "health";
+        [Header("ViewModel Property Names")]
+        [Tooltip("ViewModel Number property name used by the Rive file.")]
+        [SerializeField] private string m_healthPropertyName = "health";
 
-    [Tooltip("ViewModel Trigger property name fired by the Rive file.")]
-    [SerializeField] private string m_gameOverPropertyName = "gameOver";
+        [Tooltip("ViewModel Trigger property name fired by the Rive file.")]
+        [SerializeField] private string m_gameOverPropertyName = "gameOver";
 
-    // Cached references to the view model instance properties we'll be using to interact with the Rive file.
-    private ViewModelInstanceNumberProperty m_healthProperty;
-    private ViewModelInstanceTriggerProperty m_gameOverProperty;
+        // Cached references to the view model instance properties we'll be using to interact with the Rive file.
+        private ViewModelInstanceNumberProperty m_healthProperty;
+        private ViewModelInstanceTriggerProperty m_gameOverProperty;
 
-    // Track whether we've initialized health so we don't overwrite it if the widget GameObject is disabled and re-enabled.
-    private bool m_hasInitialized;
-}
-```
+        // Track whether we've initialized health so we don't overwrite it if the widget GameObject is disabled and re-enabled.
+        private bool m_hasInitialized;
+    }
+    ```
+  </Tab>
+  <Tab title="Async API">
+    ```csharp
+    using System;
+    using Rive;
+    using Rive.Components;
+    using UnityEngine;
+    using UnityEngine.Events;
+
+    public class HealthBarController : MonoBehaviour
+    {
+        [Header("Rive")]
+        [Tooltip("The Rive Widget that is displaying your health bar file.")]
+        [SerializeField] private RiveWidget m_riveWidget;
+
+        [Header("Initial health")]
+        [Tooltip("Initial health applied when the widget finishes loading.")]
+        [SerializeField] private float m_startingHealth = 100f;
+
+        [Header("ViewModel Property Names")]
+        [Tooltip("ViewModel Number property name used by the Rive file.")]
+        [SerializeField] private string m_healthPropertyName = "health";
+
+        [Tooltip("ViewModel Trigger property name fired by the Rive file.")]
+        [SerializeField] private string m_gameOverPropertyName = "gameOver";
+
+        // Handles to the view model instance and the health property we'll be using to interact with the Rive file.
+        private ViewModelInstanceHandle m_viewModelInstance;
+        private NumberPropertyHandle m_healthProperty;
+
+        // Subscriptions that listen for changes from the Rive file. Disposing one stops it.
+        private PropertySubscription m_healthSubscription;
+        private PropertySubscription m_gameOverSubscription;
+
+        // Our copy of the health value, since reading it from Rive with the async API takes a frame.
+        private float m_health;
+
+        // Track whether we've initialized health so we don't overwrite it if the widget GameObject is disabled and re-enabled.
+        private bool m_hasInitialized;
+    }
+    ```
+  </Tab>
+</Tabs>
 
 If you're not sure where to find the values for the `m_healthPropertyName` and `m_gameOverPropertyName` fields, they refer to the names of the `health` and `gameOver` properties in the main view model defined in the Rive file.
 
@@ -144,97 +189,186 @@ We use `OnWidgetStatusChanged` to access the view model instance once the widget
 
 Add the following methods inside `HealthBarController`:
 
-```csharp
-private void OnEnable()
-{
-    if (m_riveWidget == null)
+<Tabs>
+  <Tab title="Sync API">
+    ```csharp
+    private void OnEnable()
     {
-        Debug.LogError($"{nameof(HealthBarController)}: No RiveWidget assigned.", this);
-        return;
+        if (m_riveWidget == null)
+        {
+            Debug.LogError($"{nameof(HealthBarController)}: No RiveWidget assigned.", this);
+            return;
+        }
+
+        m_riveWidget.OnWidgetStatusChanged += HandleWidgetStatusChanged;
+
+        // If the widget was already loaded before we subscribed, initialize immediately.
+        HandleWidgetStatusChanged();
     }
 
-    m_riveWidget.OnWidgetStatusChanged += HandleWidgetStatusChanged;
-
-    // If the widget was already loaded before we subscribed, initialize immediately.
-    HandleWidgetStatusChanged();
-}
-
-private void OnDisable()
-{
-    if (m_riveWidget != null)
+    private void OnDisable()
     {
-        m_riveWidget.OnWidgetStatusChanged -= HandleWidgetStatusChanged;
+        if (m_riveWidget != null)
+        {
+            m_riveWidget.OnWidgetStatusChanged -= HandleWidgetStatusChanged;
+        }
+
+        // Clean up event listeners to avoid duplicate subscriptions.
+        if (m_healthProperty != null)
+            m_healthProperty.OnValueChanged -= HandleHealthChangedFromRive;
+
+        if (m_gameOverProperty != null)
+            m_gameOverProperty.OnTriggered -= HandleGameOverTriggeredFromRive;
     }
 
-    // Clean up event listeners to avoid duplicate subscriptions.
-    if (m_healthProperty != null)
-        m_healthProperty.OnValueChanged -= HandleHealthChangedFromRive;
-
-    if (m_gameOverProperty != null)
-        m_gameOverProperty.OnTriggered -= HandleGameOverTriggeredFromRive;
-}
-
-private void HandleWidgetStatusChanged()
-{
-    if (m_riveWidget.Status != WidgetStatus.Loaded)
-        return;
-
-    ViewModelInstance viewModelInstance = m_riveWidget.StateMachine?.ViewModelInstance;
-    if (viewModelInstance == null)
+    private void HandleWidgetStatusChanged()
     {
-        Debug.LogError($"{nameof(HealthBarController)}: ViewModelInstance is null. " +
-                       "Make sure Data Binding Mode is set to Auto Bind Default / Selected.", this);
-        return;
+        if (m_riveWidget.Status != WidgetStatus.Loaded)
+            return;
+
+        ViewModelInstance viewModelInstance = m_riveWidget.StateMachine?.ViewModelInstance;
+        if (viewModelInstance == null)
+        {
+            Debug.LogError($"{nameof(HealthBarController)}: ViewModelInstance is null. " +
+                           "Make sure Data Binding Mode is set to Auto Bind Default / Selected.", this);
+            return;
+        }
+
+        // Clean up old listeners first.
+        if (m_healthProperty != null)
+            m_healthProperty.OnValueChanged -= HandleHealthChangedFromRive;
+
+        if (m_gameOverProperty != null)
+            m_gameOverProperty.OnTriggered -= HandleGameOverTriggeredFromRive;
+
+        // Get the health property by name.
+        m_healthProperty = viewModelInstance.GetNumberProperty(m_healthPropertyName);
+        if (m_healthProperty == null)
+        {
+            Debug.LogError($"{nameof(HealthBarController)}: Number property '{m_healthPropertyName}' not found.", this);
+            return;
+        }
+
+        // Get the gameOver property by name.
+        m_gameOverProperty = viewModelInstance.GetTriggerProperty(m_gameOverPropertyName);
+        if (m_gameOverProperty == null)
+        {
+            Debug.LogError($"{nameof(HealthBarController)}: Trigger property '{m_gameOverPropertyName}' not found.", this);
+            return;
+        }
+
+        // Subscribe to changes from the Rive file for the health and gameOver properties.
+        m_healthProperty.OnValueChanged += HandleHealthChangedFromRive;
+        m_gameOverProperty.OnTriggered += HandleGameOverTriggeredFromRive;
+
+        // Set the initial health value only once
+        if (!m_hasInitialized)
+        {
+            m_healthProperty.Value = m_startingHealth;
+            m_hasInitialized = true;
+        }
     }
 
-    // Clean up old listeners first.
-    if (m_healthProperty != null)
-        m_healthProperty.OnValueChanged -= HandleHealthChangedFromRive;
-
-    if (m_gameOverProperty != null)
-        m_gameOverProperty.OnTriggered -= HandleGameOverTriggeredFromRive;
-
-    // Get the health property by name.
-    m_healthProperty = viewModelInstance.GetNumberProperty(m_healthPropertyName);
-    if (m_healthProperty == null)
+    // Rive lets you listen for events when properties change or triggers are fired. We invoke our UnityEvents to notify other scripts of the changes.
+    private void HandleHealthChangedFromRive(float newValue)
     {
-        Debug.LogError($"{nameof(HealthBarController)}: Number property '{m_healthPropertyName}' not found.", this);
-        return;
+        OnHealthChanged.Invoke(newValue);
     }
 
-    // Get the gameOver property by name.
-    m_gameOverProperty = viewModelInstance.GetTriggerProperty(m_gameOverPropertyName);
-    if (m_gameOverProperty == null)
+    private void HandleGameOverTriggeredFromRive()
     {
-        Debug.LogError($"{nameof(HealthBarController)}: Trigger property '{m_gameOverPropertyName}' not found.", this);
-        return;
+        OnGameOver.Invoke();
+    }
+    ```
+  </Tab>
+  <Tab title="Async API">
+    With the async API, `GetViewModelInstance`, `GetNumberProperty`, and `GetTriggerProperty` return handles straight away, before Rive has looked them up. If a property name doesn't exist in the file, it's reported to the widget's `OnError` event. `Subscribe` returns a `PropertySubscription`, which we keep so we can stop listening in `OnDisable`.
+
+    ```csharp
+    private void OnEnable()
+    {
+        if (m_riveWidget == null)
+        {
+            Debug.LogError($"{nameof(HealthBarController)}: No RiveWidget assigned.", this);
+            return;
+        }
+
+        m_riveWidget.OnWidgetStatusChanged += HandleWidgetStatusChanged;
+
+        // If the widget was already loaded before we subscribed, initialize immediately.
+        HandleWidgetStatusChanged();
     }
 
-    // Subscribe to changes from the Rive file for the health and gameOver properties.
-    m_healthProperty.OnValueChanged += HandleHealthChangedFromRive;
-    m_gameOverProperty.OnTriggered += HandleGameOverTriggeredFromRive;
-
-    // Set the initial health value only once
-    if (!m_hasInitialized)
+    private void OnDisable()
     {
-        m_healthProperty.Value = m_startingHealth;
-        m_hasInitialized = true;
+        if (m_riveWidget != null)
+        {
+            m_riveWidget.OnWidgetStatusChanged -= HandleWidgetStatusChanged;
+        }
+
+        // Stop listening to avoid duplicate subscriptions.
+        m_healthSubscription?.Dispose();
+        m_gameOverSubscription?.Dispose();
     }
-}
 
-// Rive lets you listen for events when properties change or triggers are fired. We invoke our UnityEvents to notify other scripts of the changes.
-private void HandleHealthChangedFromRive(float newValue)
-{
-    OnHealthChanged.Invoke(newValue);
-}
+    private void OnDestroy()
+    {
+        // Free the view model instance handle now instead of waiting for the garbage collector.
+        m_viewModelInstance?.Dispose();
+    }
 
-private void HandleGameOverTriggeredFromRive()
-{
-    OnGameOver.Invoke();
-}
-```
+    private void HandleWidgetStatusChanged()
+    {
+        if (m_riveWidget.Status != WidgetStatus.Loaded)
+            return;
+
+        StateMachineHandle stateMachine = m_riveWidget.StateMachineHandle;
+        if (stateMachine == null)
+        {
+            Debug.LogError($"{nameof(HealthBarController)}: StateMachineHandle is null. " +
+                           "Make sure the Rive Panel's Threading Mode is set to Background Thread.", this);
+            return;
+        }
+
+        // Clean up old subscriptions and handles first.
+        m_healthSubscription?.Dispose();
+        m_gameOverSubscription?.Dispose();
+        m_viewModelInstance?.Dispose();
+
+        // Get the view model instance and its properties by name.
+        m_viewModelInstance = stateMachine.GetViewModelInstance();
+        m_healthProperty = m_viewModelInstance.GetNumberProperty(m_healthPropertyName);
+        TriggerPropertyHandle gameOverProperty = m_viewModelInstance.GetTriggerProperty(m_gameOverPropertyName);
+
+        // Subscribe to changes from the Rive file for the health and gameOver properties.
+        m_healthSubscription = m_healthProperty.Subscribe(HandleHealthChangedFromRive);
+        m_gameOverSubscription = gameOverProperty.Subscribe(HandleGameOverTriggeredFromRive);
+
+        // Set the initial health value only once
+        if (!m_hasInitialized)
+        {
+            m_health = m_startingHealth;
+            m_healthProperty.SetValue(m_health);
+            m_hasInitialized = true;
+        }
+    }
+
+    // Rive calls these on the main thread after an advance that changed the value or fired the trigger. We keep our copy of health up to date and invoke our UnityEvents to notify other scripts of the changes.
+    private void HandleHealthChangedFromRive(float newValue)
+    {
+        m_health = newValue;
+        OnHealthChanged.Invoke(newValue);
+    }
+
+    private void HandleGameOverTriggeredFromRive()
+    {
+        OnGameOver.Invoke();
+    }
+    ```
+  </Tab>
+</Tabs>
 <Note>
-  This tutorial file includes a default view model instance. If the widget's **Data Binding Mode** was set to **Manual** or if the file did not have a default view model instance, `m_riveWidget.StateMachine?.ViewModelInstance` would be null.
+  This tutorial file includes a default view model instance. If the widget's **Data Binding Mode** was set to **Manual** or if the file did not have a default view model instance, no instance would be bound. With the sync API, `m_riveWidget.StateMachine?.ViewModelInstance` would be null. With the async API, the handle would refer to nothing, and that's reported to the widget's `OnError` event.
 
   In this case, you would need to manually create and bind a new view model instance to the state machine.
 
@@ -245,41 +379,86 @@ private void HandleGameOverTriggeredFromRive()
 
 Now we add methods that provide a clean interface for gameplay without having to expose the underlying Rive implementation details.
 
-First, add a `Health` property that reads from the `health` view model instance property when available:
+<Tabs>
+  <Tab title="Sync API">
+    First, add a `Health` property that reads from the `health` view model instance property when available:
 
-```csharp
-/// <summary>
-/// Health is a thin wrapper over the view model number property.
-/// Until the widget is loaded, it returns the starting value.
-/// </summary>
-public float Health
-{
-    get
+    ```csharp
+    /// <summary>
+    /// Health is a thin wrapper over the view model number property.
+    /// Until the widget is loaded, it returns the starting value.
+    /// </summary>
+    public float Health
     {
-        // If the widget is loaded, read from the Rive view model instance property
+        get
+        {
+            // If the widget is loaded, read from the Rive view model instance property
+            if (m_healthProperty != null)
+            {
+                return m_healthProperty.Value;
+            }
+
+            // Widget isn't loaded yet, return the starting value
+            return m_startingHealth;
+        }
+    }
+
+    private void WriteHealth(float value)
+    {
+        // If the widget is loaded, write to the Rive view model instance property
         if (m_healthProperty != null)
         {
-            return m_healthProperty.Value;
+            m_healthProperty.Value = value;
+            return;
         }
 
-        // Widget isn't loaded yet, return the starting value
-        return m_startingHealth;
+        // Widget isn't loaded yet. Store it so we can apply it when the view model instance is ready.
+        m_startingHealth = value;
     }
-}
+    ```
+  </Tab>
+  <Tab title="Async API">
+    With the async API, reading a value from Rive returns a `Future` that finishes on a later frame, so `Health` can't read it straight away. Instead, it returns our copy of the value, which we update when we write health and when the Rive file changes it.
 
-private void WriteHealth(float value)
-{
-    // If the widget is loaded, write to the Rive view model instance property
-    if (m_healthProperty != null)
+    First, add a `Health` property that returns our copy when available:
+
+    ```csharp
+    /// <summary>
+    /// Health is our copy of the view model number property.
+    /// Until the widget is loaded, it returns the starting value.
+    /// </summary>
+    public float Health
     {
-        m_healthProperty.Value = value;
-        return;
+        get
+        {
+            // If the widget is loaded, return our copy of the Rive value
+            if (m_healthProperty != null)
+            {
+                return m_health;
+            }
+
+            // Widget isn't loaded yet, return the starting value
+            return m_startingHealth;
+        }
     }
 
-    // Widget isn't loaded yet. Store it so we can apply it when the view model instance is ready.
-    m_startingHealth = value;
-}
-```
+    private void WriteHealth(float value)
+    {
+        // If the widget is loaded, update our copy and queue the write to the Rive view model instance property.
+        // It applies before the widget's next advance.
+        if (m_healthProperty != null)
+        {
+            m_health = value;
+            m_healthProperty.SetValue(value);
+            return;
+        }
+
+        // Widget isn't loaded yet. Store it so we can apply it when the view model instance is ready.
+        m_startingHealth = value;
+    }
+    ```
+  </Tab>
+</Tabs>
 
 Then add gameplay methods that use this helper:
 
@@ -396,170 +575,342 @@ This approach separates your game logic from visual presentation. As long as you
 
 <Expandable title="Final HealthBarController.cs">
 
-```csharp
-using System;
-using Rive;
-using Rive.Components;
-using UnityEngine;
-using UnityEngine.Events;
+<Tabs>
+  <Tab title="Sync API">
+    ```csharp
+    using System;
+    using Rive;
+    using Rive.Components;
+    using UnityEngine;
+    using UnityEngine.Events;
 
-public class HealthBarController : MonoBehaviour
-{
-    [Header("Rive")]
-    [Tooltip("The Rive Widget that is displaying your health bar file.")]
-    [SerializeField] private RiveWidget m_riveWidget;
-
-    [Header("Initial health")]
-    [Tooltip("Initial health applied when the widget finishes loading.")]
-    [SerializeField] private float m_startingHealth = 100f;
-
-    [Header("ViewModel Property Names")]
-    [Tooltip("ViewModel Number property name used by the Rive file.")]
-    [SerializeField] private string m_healthPropertyName = "health";
-
-    [Tooltip("ViewModel Trigger property name fired by the Rive file.")]
-    [SerializeField] private string m_gameOverPropertyName = "gameOver";
-
-    [Header("Events")]
-    [Tooltip("Invoked whenever health changes in the Rive file. It is called with the new health value.")]
-    public FloatEvent OnHealthChanged = new FloatEvent();
-
-    [Tooltip("Invoked when the Rive file fires the gameOver trigger.")]
-    public UnityEvent OnGameOver = new UnityEvent();
-
-    [Serializable]
-    public class FloatEvent : UnityEvent<float> { }
-
-    private ViewModelInstanceNumberProperty m_healthProperty;
-    private ViewModelInstanceTriggerProperty m_gameOverProperty;
-
-    // Track whether we've initialized health so we don't overwrite it if the widget GameObject is disabled and re-enabled.
-    private bool m_hasInitialized;
-
-    public float Health
+    public class HealthBarController : MonoBehaviour
     {
-        get
+        [Header("Rive")]
+        [Tooltip("The Rive Widget that is displaying your health bar file.")]
+        [SerializeField] private RiveWidget m_riveWidget;
+
+        [Header("Initial health")]
+        [Tooltip("Initial health applied when the widget finishes loading.")]
+        [SerializeField] private float m_startingHealth = 100f;
+
+        [Header("ViewModel Property Names")]
+        [Tooltip("ViewModel Number property name used by the Rive file.")]
+        [SerializeField] private string m_healthPropertyName = "health";
+
+        [Tooltip("ViewModel Trigger property name fired by the Rive file.")]
+        [SerializeField] private string m_gameOverPropertyName = "gameOver";
+
+        [Header("Events")]
+        [Tooltip("Invoked whenever health changes in the Rive file. It is called with the new health value.")]
+        public FloatEvent OnHealthChanged = new FloatEvent();
+
+        [Tooltip("Invoked when the Rive file fires the gameOver trigger.")]
+        public UnityEvent OnGameOver = new UnityEvent();
+
+        [Serializable]
+        public class FloatEvent : UnityEvent<float> { }
+
+        private ViewModelInstanceNumberProperty m_healthProperty;
+        private ViewModelInstanceTriggerProperty m_gameOverProperty;
+
+        // Track whether we've initialized health so we don't overwrite it if the widget GameObject is disabled and re-enabled.
+        private bool m_hasInitialized;
+
+        public float Health
         {
-            // If the widget is loaded, read from the Rive view model instance property
+            get
+            {
+                // If the widget is loaded, read from the Rive view model instance property
+                if (m_healthProperty != null)
+                {
+                    return m_healthProperty.Value;
+                }
+
+                // Widget isn't loaded yet, return the starting value
+                return m_startingHealth;
+            }
+        }
+
+        private void WriteHealth(float value)
+        {
+            // If the widget is loaded, write to the Rive view model instance property
             if (m_healthProperty != null)
             {
-                return m_healthProperty.Value;
+                m_healthProperty.Value = value;
+                return;
             }
 
-            // Widget isn't loaded yet, return the starting value
-            return m_startingHealth;
+            // Widget isn't loaded yet. Store it so we can apply it when the view model instance is ready.
+            m_startingHealth = value;
         }
-    }
 
-    private void WriteHealth(float value)
-    {
-        // If the widget is loaded, write to the Rive view model instance property
-        if (m_healthProperty != null)
+        private void OnEnable()
         {
-            m_healthProperty.Value = value;
-            return;
+            if (m_riveWidget == null)
+            {
+                Debug.LogError($"{nameof(HealthBarController)}: No RiveWidget assigned.", this);
+                return;
+            }
+
+            m_riveWidget.OnWidgetStatusChanged += HandleWidgetStatusChanged;
+
+            // If the widget was already loaded before we subscribed, initialize the health bar immediately.
+            HandleWidgetStatusChanged();
         }
 
-        // Widget isn't loaded yet. Store it so we can apply it when the view model instance is ready.
-        m_startingHealth = value;
-    }
-
-    private void OnEnable()
-    {
-        if (m_riveWidget == null)
+        private void OnDisable()
         {
-            Debug.LogError($"{nameof(HealthBarController)}: No RiveWidget assigned.", this);
-            return;
+            if (m_riveWidget != null)
+            {
+                m_riveWidget.OnWidgetStatusChanged -= HandleWidgetStatusChanged;
+            }
+
+            // Clean up event listeners to avoid duplicate subscriptions.
+            if (m_healthProperty != null)
+                m_healthProperty.OnValueChanged -= HandleHealthChangedFromRive;
+
+            if (m_gameOverProperty != null)
+                m_gameOverProperty.OnTriggered -= HandleGameOverTriggeredFromRive;
         }
 
-        m_riveWidget.OnWidgetStatusChanged += HandleWidgetStatusChanged;
-
-        // If the widget was already loaded before we subscribed, initialize the health bar immediately.
-        HandleWidgetStatusChanged();
-    }
-
-    private void OnDisable()
-    {
-        if (m_riveWidget != null)
+        private void HandleWidgetStatusChanged()
         {
-            m_riveWidget.OnWidgetStatusChanged -= HandleWidgetStatusChanged;
+            if (m_riveWidget.Status != WidgetStatus.Loaded)
+                return;
+
+            ViewModelInstance viewModelInstance = m_riveWidget.StateMachine?.ViewModelInstance;
+            if (viewModelInstance == null)
+            {
+                Debug.LogError($"{nameof(HealthBarController)}: ViewModelInstance is null. " +
+                               "Make sure Data Binding Mode is set to Auto Bind Default / Selected.", this);
+                return;
+            }
+
+            // Clean up old listeners first.
+            if (m_healthProperty != null)
+                m_healthProperty.OnValueChanged -= HandleHealthChangedFromRive;
+
+            if (m_gameOverProperty != null)
+                m_gameOverProperty.OnTriggered -= HandleGameOverTriggeredFromRive;
+
+            // Get the health property by name.
+            m_healthProperty = viewModelInstance.GetNumberProperty(m_healthPropertyName);
+            if (m_healthProperty == null)
+            {
+                Debug.LogError($"{nameof(HealthBarController)}: Number property '{m_healthPropertyName}' not found.", this);
+                return;
+            }
+
+            // Get the gameOver property by name.
+            m_gameOverProperty = viewModelInstance.GetTriggerProperty(m_gameOverPropertyName);
+            if (m_gameOverProperty == null)
+            {
+                Debug.LogError($"{nameof(HealthBarController)}: Trigger property '{m_gameOverPropertyName}' not found.", this);
+                return;
+            }
+
+            // Subscribe to changes from the Rive file for the health and gameOver properties.
+            m_healthProperty.OnValueChanged += HandleHealthChangedFromRive;
+            m_gameOverProperty.OnTriggered += HandleGameOverTriggeredFromRive;
+
+            // Set the initial health value only once
+            if (!m_hasInitialized)
+            {
+                m_healthProperty.Value = m_startingHealth;
+                m_hasInitialized = true;
+            }
         }
 
-        // Clean up event listeners to avoid duplicate subscriptions.
-        if (m_healthProperty != null)
-            m_healthProperty.OnValueChanged -= HandleHealthChangedFromRive;
-
-        if (m_gameOverProperty != null)
-            m_gameOverProperty.OnTriggered -= HandleGameOverTriggeredFromRive;
-    }
-
-    private void HandleWidgetStatusChanged()
-    {
-        if (m_riveWidget.Status != WidgetStatus.Loaded)
-            return;
-
-        ViewModelInstance viewModelInstance = m_riveWidget.StateMachine?.ViewModelInstance;
-        if (viewModelInstance == null)
+        public void Damage(float amount)
         {
-            Debug.LogError($"{nameof(HealthBarController)}: ViewModelInstance is null. " +
-                           "Make sure Data Binding Mode is set to Auto Bind Default / Selected.", this);
-            return;
+            WriteHealth(Health - amount);
         }
 
-        // Clean up old listeners first.
-        if (m_healthProperty != null)
-            m_healthProperty.OnValueChanged -= HandleHealthChangedFromRive;
-
-        if (m_gameOverProperty != null)
-            m_gameOverProperty.OnTriggered -= HandleGameOverTriggeredFromRive;
-
-      // Get the health property by name.
-        m_healthProperty = viewModelInstance.GetNumberProperty(m_healthPropertyName);
-        if (m_healthProperty == null)
+        public void Heal(float amount)
         {
-            Debug.LogError($"{nameof(HealthBarController)}: Number property '{m_healthPropertyName}' not found.", this);
-            return;
+            WriteHealth(Health + amount);
         }
 
-        // Get the gameOver property by name.
-        m_gameOverProperty = viewModelInstance.GetTriggerProperty(m_gameOverPropertyName);
-        if (m_gameOverProperty == null)
+        private void HandleHealthChangedFromRive(float newValue)
         {
-            Debug.LogError($"{nameof(HealthBarController)}: Trigger property '{m_gameOverPropertyName}' not found.", this);
-            return;
+            OnHealthChanged.Invoke(newValue);
         }
 
-        // Subscribe to changes from the Rive file for the health and gameOver properties.
-        m_healthProperty.OnValueChanged += HandleHealthChangedFromRive;
-        m_gameOverProperty.OnTriggered += HandleGameOverTriggeredFromRive;
-
-        // Set the initial health value only once
-        if (!m_hasInitialized)
+        private void HandleGameOverTriggeredFromRive()
         {
-            m_healthProperty.Value = m_startingHealth;
-            m_hasInitialized = true;
+            OnGameOver.Invoke();
         }
     }
+    ```
+  </Tab>
+  <Tab title="Async API">
+    ```csharp
+    using System;
+    using Rive;
+    using Rive.Components;
+    using UnityEngine;
+    using UnityEngine.Events;
 
-    public void Damage(float amount)
+    public class HealthBarController : MonoBehaviour
     {
-        WriteHealth(Health - amount);
-    }
+        [Header("Rive")]
+        [Tooltip("The Rive Widget that is displaying your health bar file.")]
+        [SerializeField] private RiveWidget m_riveWidget;
 
-    public void Heal(float amount)
-    {
-        WriteHealth(Health + amount);
-    }
+        [Header("Initial health")]
+        [Tooltip("Initial health applied when the widget finishes loading.")]
+        [SerializeField] private float m_startingHealth = 100f;
 
-    private void HandleHealthChangedFromRive(float newValue)
-    {
-        OnHealthChanged.Invoke(newValue);
-    }
+        [Header("ViewModel Property Names")]
+        [Tooltip("ViewModel Number property name used by the Rive file.")]
+        [SerializeField] private string m_healthPropertyName = "health";
 
-    private void HandleGameOverTriggeredFromRive()
-    {
-        OnGameOver.Invoke();
+        [Tooltip("ViewModel Trigger property name fired by the Rive file.")]
+        [SerializeField] private string m_gameOverPropertyName = "gameOver";
+
+        [Header("Events")]
+        [Tooltip("Invoked whenever health changes in the Rive file. It is called with the new health value.")]
+        public FloatEvent OnHealthChanged = new FloatEvent();
+
+        [Tooltip("Invoked when the Rive file fires the gameOver trigger.")]
+        public UnityEvent OnGameOver = new UnityEvent();
+
+        [Serializable]
+        public class FloatEvent : UnityEvent<float> { }
+
+        private ViewModelInstanceHandle m_viewModelInstance;
+        private NumberPropertyHandle m_healthProperty;
+
+        private PropertySubscription m_healthSubscription;
+        private PropertySubscription m_gameOverSubscription;
+
+        // Our copy of the health value, since reading it from Rive with the async API takes a frame.
+        private float m_health;
+
+        // Track whether we've initialized health so we don't overwrite it if the widget GameObject is disabled and re-enabled.
+        private bool m_hasInitialized;
+
+        public float Health
+        {
+            get
+            {
+                // If the widget is loaded, return our copy of the Rive value
+                if (m_healthProperty != null)
+                {
+                    return m_health;
+                }
+
+                // Widget isn't loaded yet, return the starting value
+                return m_startingHealth;
+            }
+        }
+
+        private void WriteHealth(float value)
+        {
+            // If the widget is loaded, update our copy and queue the write to the Rive view model instance property.
+            // It applies before the widget's next advance.
+            if (m_healthProperty != null)
+            {
+                m_health = value;
+                m_healthProperty.SetValue(value);
+                return;
+            }
+
+            // Widget isn't loaded yet. Store it so we can apply it when the view model instance is ready.
+            m_startingHealth = value;
+        }
+
+        private void OnEnable()
+        {
+            if (m_riveWidget == null)
+            {
+                Debug.LogError($"{nameof(HealthBarController)}: No RiveWidget assigned.", this);
+                return;
+            }
+
+            m_riveWidget.OnWidgetStatusChanged += HandleWidgetStatusChanged;
+
+            // If the widget was already loaded before we subscribed, initialize the health bar immediately.
+            HandleWidgetStatusChanged();
+        }
+
+        private void OnDisable()
+        {
+            if (m_riveWidget != null)
+            {
+                m_riveWidget.OnWidgetStatusChanged -= HandleWidgetStatusChanged;
+            }
+
+            // Stop listening to avoid duplicate subscriptions.
+            m_healthSubscription?.Dispose();
+            m_gameOverSubscription?.Dispose();
+        }
+
+        private void OnDestroy()
+        {
+            // Free the view model instance handle now instead of waiting for the garbage collector.
+            m_viewModelInstance?.Dispose();
+        }
+
+        private void HandleWidgetStatusChanged()
+        {
+            if (m_riveWidget.Status != WidgetStatus.Loaded)
+                return;
+
+            StateMachineHandle stateMachine = m_riveWidget.StateMachineHandle;
+            if (stateMachine == null)
+            {
+                Debug.LogError($"{nameof(HealthBarController)}: StateMachineHandle is null. " +
+                               "Make sure the Rive Panel's Threading Mode is set to Background Thread.", this);
+                return;
+            }
+
+            // Clean up old subscriptions and handles first.
+            m_healthSubscription?.Dispose();
+            m_gameOverSubscription?.Dispose();
+            m_viewModelInstance?.Dispose();
+
+            // Get the view model instance and its properties by name.
+            m_viewModelInstance = stateMachine.GetViewModelInstance();
+            m_healthProperty = m_viewModelInstance.GetNumberProperty(m_healthPropertyName);
+            TriggerPropertyHandle gameOverProperty = m_viewModelInstance.GetTriggerProperty(m_gameOverPropertyName);
+
+            // Subscribe to changes from the Rive file for the health and gameOver properties.
+            m_healthSubscription = m_healthProperty.Subscribe(HandleHealthChangedFromRive);
+            m_gameOverSubscription = gameOverProperty.Subscribe(HandleGameOverTriggeredFromRive);
+
+            // Set the initial health value only once
+            if (!m_hasInitialized)
+            {
+                m_health = m_startingHealth;
+                m_healthProperty.SetValue(m_health);
+                m_hasInitialized = true;
+            }
+        }
+
+        public void Damage(float amount)
+        {
+            WriteHealth(Health - amount);
+        }
+
+        public void Heal(float amount)
+        {
+            WriteHealth(Health + amount);
+        }
+
+        private void HandleHealthChangedFromRive(float newValue)
+        {
+            m_health = newValue;
+            OnHealthChanged.Invoke(newValue);
+        }
+
+        private void HandleGameOverTriggeredFromRive()
+        {
+            OnGameOver.Invoke();
+        }
     }
-}
-```
+    ```
+  </Tab>
+</Tabs>
 </Expandable>
