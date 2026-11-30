@@ -137,8 +137,8 @@ Settling and drawing are separate. A state machine that hasn't settled advances 
 | Apple, {{runtimeLegacyNameApple}} | Automatic. Call `play()` after setting a view model property on a settled state machine. See the [migration guide](/runtimes/apple/migrating-from-legacy#updating-a-data-bind-unsettles-the-state-machine). | Yes by default. Change it with `RiveView.drawOptimization`. |
 | Android, new runtime | Automatic. | Yes, from `11.17.0`. Can't be turned off. |
 | Android, legacy runtime | Automatic. Call `play()` after setting a view model property on a settled state machine. See the [migration guide](/runtimes/android/migrating-from-legacy#updating-a-data-bind-unsettles-the-state-machine). | No. |
-| React Native, new runtime | Automatic. On Android before `0.5.14`, call `playIfNeeded()` after setting a view model property on a settled state machine. | Yes on iOS. On Android, only with rive-android `11.17.0` or later, which `0.5.20` and earlier don't ship. |
-| React Native, legacy runtime | Automatic. Call `play()` after setting a view model property on a settled state machine. | Yes on iOS. No on Android. |
+| React Native, new runtime (`@rive-app/react-native` `0.5.0` and later) | Automatic. On Android before `0.5.14`, a settled view keeps drawing every frame, and you call `playIfNeeded()` after setting a view model property on a settled state machine. | Yes on iOS. On Android, only with rive-android `11.17.0` or later. See [native version customization](/runtimes/react-native/native-version-customization) for the version your release uses. |
+| React Native, legacy runtime (`rive-react-native`, and `@rive-app/react-native` `0.4.x`) | Automatic. Call `play()` after setting a view model property on a settled state machine, or `playIfNeeded()` on `0.4.x`. | Yes on iOS. No on Android. |
 | Unity | Keeps advancing every frame. | Yes by default. Change it with the [Rive Panel](/game-runtimes/unity/components#rive-panel)'s **Draw Optimization**. |
 | Unreal | Stops advancing, but keeps drawing every frame. | No. |
 
