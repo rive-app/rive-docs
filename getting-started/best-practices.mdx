@@ -111,7 +111,7 @@ If your `.riv` contains many artboards but you only show a few at a time, you ca
 
 ### Settling
 
-A state machine settles once it has nothing left to animate. Most runtimes then stop advancing and drawing it, so an idle graphic uses almost no CPU or GPU. This is the self-pausing described in [Idle Animations](#idle-animations) and [Blend States](#blend-states). The table below covers the Flutter, web, Apple, Android, Unity, and Unreal runtimes.
+A state machine settles once it has nothing left to animate. Most runtimes then stop advancing and drawing it, so an idle graphic uses almost no CPU or GPU. This is the self-pausing described in [Idle Animations](#idle-animations) and [Blend States](#blend-states). The table below covers the Flutter, web, React, Apple, Android, React Native, Unity, and Unreal runtimes.
 
 A state machine keeps running while there's still something to animate in any of its layers, or in its artboard, including any [component](/editor/fundamentals/components) that isn't hidden by a Solo or a [hidden Layout](/editor/layouts/sizing-and-positioning#hiding-a-layout). For example:
 
@@ -132,10 +132,12 @@ Settling and drawing are separate. A state machine that hasn't settled advances 
 | --- | --- | --- |
 | Flutter | Automatic. | Yes by default, from `rive` `0.15.0`. Change it with [`drawOptimization`](/runtimes/flutter/flutter#draw-optimization). |
 | Web | Off by default. Turn it on with [`enableSettling`](/runtimes/web/canvas-vs-webgl#settling), added in `v2.52.0`. | Yes by default. Change it with [`drawingOptions`](/runtimes/web/rive-parameters). |
-| Apple, {{runtimeCurrentNameApple}} | Automatic. | Yes. Can't be turned off. |
+| React | Off by default. Turn it on with [`enableSettling`](/runtimes/react/parameters-and-return-values#parameters) in `useRive`, from `v4.40.0`. | Yes by default. Change it with `drawingOptions`. |
+| Apple, {{runtimeCurrentNameApple}} | Automatic. | Yes, from `6.25.0`. Can't be turned off. |
 | Apple, {{runtimeLegacyNameApple}} | Automatic. Call `play()` after setting a view model property on a settled state machine. See the [migration guide](/runtimes/apple/migrating-from-legacy#updating-a-data-bind-unsettles-the-state-machine). | Yes by default. Change it with `RiveView.drawOptimization`. |
 | Android, new runtime | Automatic. | Yes, from `11.17.0`. Can't be turned off. |
 | Android, legacy runtime | Automatic. Call `play()` after setting a view model property on a settled state machine. See the [migration guide](/runtimes/android/migrating-from-legacy#updating-a-data-bind-unsettles-the-state-machine). | No. |
+| React Native | Automatic. | Yes on iOS. On Android, from rive-android `11.17.0`. See [native version customization](/runtimes/react-native/native-version-customization) for the version your app uses. |
 | Unity | Keeps advancing every frame. | Yes by default. Change it with the [Rive Panel](/game-runtimes/unity/components#rive-panel)'s **Draw Optimization**. |
 | Unreal | Stops advancing, but keeps drawing every frame. | No. |
 
