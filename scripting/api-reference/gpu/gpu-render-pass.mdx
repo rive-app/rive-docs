@@ -28,7 +28,8 @@ setVertexBuffer(slot: number, buffer: GPUBuffer) -> ()
 ```
 </div>
 
-Bind a vertex buffer to slot (0-based).
+Bind a vertex buffer to slot (0-based). Errors for a buffer made
+without 'vertex' usage.
 
 
 ### `setIndexBuffer`
@@ -40,7 +41,8 @@ setIndexBuffer(buffer: GPUBuffer, format: ('uint16' | 'uint32')?) -> ()
 ```
 </div>
 
-Bind an index buffer. format defaults to 'uint16'.
+Bind an index buffer. format defaults to 'uint16'. Errors for a
+buffer made without 'index' usage.
 
 
 ### `setBindGroup`
@@ -121,6 +123,8 @@ draw(vertexCount: number, instanceCount: number?, firstVertex: number?) -> ()
 </div>
 
 Non-indexed draw. instanceCount defaults to 1, firstVertex to 0.
+Errors when a vertex buffer the pipeline reads is not set, or when
+the draw would read more vertices or instances than one holds.
 
 
 ### `drawIndexed`
@@ -132,7 +136,16 @@ drawIndexed(indexCount: number, instanceCount: number?, firstIndex: number?) -> 
 ```
 </div>
 
-Indexed draw. instanceCount defaults to 1, firstIndex to 0.
+Indexed draw. instanceCount defaults to 1, firstIndex to 0. Errors
+when no index buffer is set or the draw would read past it. In the
+editor, and on a device that does not bound draws itself, also when
+the draw reads indices nothing has written, or when any index
+written to the buffer names a vertex no vertex buffer holds: every
+index written counts, whichever the draw reads, until a write of the
+whole buffer replaces them all, and the highest index value is a
+vertex, not a strip restart. Write whole indices, in no more than 64
+separate ranges: an index written in part names any vertex, and a
+range past those counts as not written.
 
 
 ### `finish`
