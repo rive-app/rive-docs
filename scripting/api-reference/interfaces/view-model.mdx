@@ -232,15 +232,16 @@ the view model.
 
 ### `getImage`
 
-{/* getImage: (self: ViewModel, name:string) -> Property<Image>? */}
+{/* getImage: (self: ViewModel, name:string) -> Property<Image?>? */}
 <div class="signature">
 ```lua
-getImage(name: string) -> Property<Image>?
+getImage(name: string) -> Property<Image?>?
 ```
 </div>
 
 Looks up an image by name.
-Returns a `Property<Image>`.
+Returns a `Property<Image?>`: its value is nil while it holds no
+image. Assign an [Image](/scripting/api-reference/image/image) to change it, or nil to clear it.
 ```lua highlight={3}
 local vmi = context:viewModel()
 if vmi then
