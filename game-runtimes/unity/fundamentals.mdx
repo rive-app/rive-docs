@@ -25,6 +25,8 @@ Code examples in these docs have a tab for each API.
   A widget picks its API when it loads, so set the panel's **Threading Mode** before its widgets load. Changing it while the panel has loaded widgets is refused with a warning.
 </Note>
 
+New panels, whether created from the **GameObject** menu, by dropping in a `.riv` file, or with **Add Component**, use the **New Panel Threading Mode** in **Project Settings → Rive**. Panels that already exist keep their own setting.
+
 ### Choosing a threading mode
 
 **Main Thread** is the simplest to work with, since values are read and written straight away. The frame waits for Rive's work, which is fine for most scenes.
@@ -152,7 +154,7 @@ catch (RiveException e)
   For values you read every frame, subscribe to changes instead of awaiting a read each time. See [Observability](/game-runtimes/unity/data-binding#observability).
 </Tip>
 
-In edit mode and on WebGL builds, there's no separate thread for Rive. The async API is the same, and its Futures are already finished when they're returned.
+On WebGL builds without multithreading, there's no separate thread for Rive. The async API is the same, and its Futures are already finished when they're returned.
 
 ## File
 
