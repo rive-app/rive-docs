@@ -314,6 +314,8 @@ import { Demos } from "/snippets/demos.jsx";
 
     These hooks return the current `value`, a setter function (`setValue` or `trigger`), and an `error` if the property can't be found or read. The `value` is `undefined` until the first value arrives from the runtime.
 
+    In `0.5.14` and later, writing a property wakes the graphic on its own, even if its state machine has settled. On earlier versions, call [`playIfNeeded()`](/runtimes/react-native/rive-ref-methods) on the view ref after each write so the state machine picks it up.
+
     <Note>
         The `setValue` function allows you to pass a function that receives the previous value, similar to React's `setState` pattern. This is useful when you need to update a value based on its current state:
 
@@ -643,14 +645,12 @@ import { Demos } from "/snippets/demos.jsx";
 
     ```tsx
     import {
-        useRive,
         useRiveFile,
         useViewModelInstance,
         RiveView,
         RiveImages,
     } from '@rive-app/react-native';
 
-    const { riveViewRef, setHybridRef } = useRive();
     const { riveFile } = useRiveFile(require('./my_file.riv'));
     const { instance } = useViewModelInstance(riveFile, { async: true });
 
@@ -663,13 +663,11 @@ import { Demos } from "/snippets/demos.jsx";
             'https://picsum.photos/id/372/500/500'
         );
         imgProp.set(riveImage);
-        riveViewRef?.playIfNeeded();
     };
 
     return (
         riveFile && instance && (
             <RiveView
-                hybridRef={setHybridRef}
                 file={riveFile}
                 dataBind={instance}
                 autoPlay={true}
