@@ -112,6 +112,31 @@ To Create a View Model Number to List converter and bind it to an Artboard List:
 
 Run the state machine and you should see your list items. Remember that the layout will be determined by the Artboard List's parent, so modify the parent's settings in order to tweak your List's layout
 
+## List paths
+
+A List Path is a path whose points come from a View Model List. Each list item becomes one vertex, so adding, removing, or changing items reshapes the path at runtime. Use List Paths for charts and graphs, connectors between moving objects, or any shape driven by data.
+
+<Steps>
+  <Step title="Create a vertex View Model">
+    In the **Data** panel, create a View Model to represent one vertex. Click `+` next to it and add **List Attributes \> Path \> Vertex X** and **Vertex Y**. Add [handle attributes](#path-list-attributes) too if you want curves.
+  </Step>
+  <Step title="Add a List property">
+    In the View Model bound to your Artboard, add a **List** property and add an item for each vertex, using instances of your vertex View Model.
+  </Step>
+  <Step title="Create the List Path">
+    Open **Create Tools** in the toolbar, select **List Path**, and click the stage. This creates a shape with a fill and an empty List Path.
+  </Step>
+  <Step title="Bind the source">
+    Select the List Path, and in the **Inspector**, set **Source** to your List property.
+  </Step>
+</Steps>
+
+The path draws its vertices in list order. Toggle **Close Path** in the **Inspector** to join the last vertex to the first.
+
+<Note>
+  You can't edit a List Path's vertices on the stage. Change the list items and their values instead.
+</Note>
+
 ## List attributes
 
 List attributes are special View Model properties that connect a list item to its List. To add one, click the `+` button next to your item's View Model and select **List Attributes**.
@@ -121,7 +146,21 @@ The **General** group contains attributes any list item can use:
 - [**Index**](#view-model-list-item-index): the item's position in its parent List.
 - [**Draw Index**](#view-model-list-item-draw-index): a number that sets the item's draw order.
 
+The **Path** group contains attributes for [List Paths](#path-list-attributes).
+
 The **Text** group contains attributes for [text lists](#text-list-attributes).
+
+### Path list attributes
+
+Add these attributes to the vertex View Model from **List Attributes \> Path**. All are Numbers.
+
+- **Vertex X** and **Vertex Y**: the vertex position, relative to the List Path.
+
+Without handle attributes, each vertex is a sharp corner. To curve the path, set the bezier handles with either offsets or a length and angle:
+
+- **Cubic In X**, **Cubic In Y**, **Cubic Out X**, and **Cubic Out Y**: the in and out handle positions, relative to the vertex.
+- **Distance** and **Rotation**: set both handles to the same length and angle, in degrees.
+- **In Distance**, **In Rotation**, **Out Distance**, and **Out Rotation**: the length and angle of each handle on its own.
 
 ### Text list attributes
 
