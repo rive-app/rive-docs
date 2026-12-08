@@ -75,8 +75,8 @@ let rive = try await Rive(file: file)
 
 ### Shared APIs
 
-The main shared API area is fallback fonts through `RiveFont.fallbackFontsCallback`.
-For fallback font types and behavior, see [Fallback Fonts](/runtimes/fonts#fallback-fonts).
+The main shared API area is fallback fonts through `Rive.fontFallback`, which applies to views from both runtimes.
+For fallback font types and behavior, see [Fallback fonts](/runtimes/apple/fonts#fallback-fonts).
 
 ### RiveViewModel to Rive
 
@@ -799,16 +799,13 @@ RiveLog.logger = RiveLog.none
 
 ### Fallback fonts
 
-Both runtimes support fallback fonts.
+Both runtimes use `Rive.fontFallback`, which applies to every Rive view in your app. `RiveFont.fallbackFonts` and `RiveFont.fallbackFontsCallback` are deprecated.
 
-- `RiveFont.fallbackFontsCallback` remains available
-- Existing fallback font strategies can be reused across both runtimes
+#### {{runtimeLegacyNameApple}}
 
 ```swift
 RiveFont.fallbackFontsCallback = { style in
     switch style.weight {
-    case .thin:
-        return [RiveFallbackFontDescriptor(weight: .thin)]
     case .bold:
         return [RiveFallbackFontDescriptor(weight: .bold)]
     default:
@@ -816,6 +813,18 @@ RiveFont.fallbackFontsCallback = { style in
     }
 }
 ```
+
+#### {{runtimeCurrentNameApple}}
+
+Automatic fallback already matches the text run's weight, so the callback above isn't needed. Use a custom policy only to change which fonts are chosen:
+
+```swift
+Rive.fontFallback = .custom { request in
+    .prefer(.system(.init(design: .rounded, weight: request.weight)))
+}
+```
+
+For the full API, see [Fallback fonts](/runtimes/apple/fonts#fallback-fonts).
 
 ## New exclusive features
 
