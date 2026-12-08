@@ -91,7 +91,7 @@ Things to know before turning it on:
 
 - **It disables the canvas's native MSAA.** The instance creates its WebGL2 context without MSAA so inkbleed can draw instead.
 - **Edges bleed out by about half a pixel.** This is most noticeable on thin strokes.
-- **Fills are converted to the clockwise [fill rule](/editor/fundamentals/fill-and-stroke#fill-rule).** Fills that use a different fill rule are converted on a best-effort basis, so check your content for visual differences.
+- **Fills are converted to the clockwise [fill rule](/editor/fundamentals/fill-and-stroke#fill-rules).** Fills that use a different fill rule are converted on a best-effort basis, so check your content for visual differences.
 - **It needs its own WebGL context.** Inkbleed doesn't apply when using the shared offscreen renderer (`useOffscreenRenderer: true`), so each instance with inkbleed counts toward the browser's [WebGL context limit](#webgl-context-limits).
 
 If the renderer can't use inkbleed, the runtime logs a one-time console warning and renders without it. Read [`inkbleed`](/runtimes/web/rive-parameters#inkbleed) on the Rive instance to check whether it is in effect, or set it to toggle inkbleed at runtime.
