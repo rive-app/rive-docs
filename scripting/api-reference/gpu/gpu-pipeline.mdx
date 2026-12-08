@@ -2,7 +2,9 @@
 title: GPUPipeline
 ---
 
-A compiled GPU render pipeline (shaders + fixed-function state).
+A compiled GPU render pipeline (shaders + fixed-function state). On WebGL a
+frame that uses one still building in the background draws none of its GPU
+passes, so its canvases keep their last frame until the build's done.
 
 
 ## Constructors

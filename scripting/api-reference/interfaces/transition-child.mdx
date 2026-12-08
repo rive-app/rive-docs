@@ -6,7 +6,7 @@ A handle to one child (a nested artboard) of a Transition, valid only for
 the duration of the `draw` (and `changed`) call it is passed to. Draw it
 with `child:draw(renderer)`, wrapping the call in renderer state
 (save / modulateOpacity / transform / clipPath / restore) to author the
-transition effect.
+transition effect. Walk its content through `child.artboard`.
 
 
 ## Fields
@@ -19,6 +19,24 @@ The child artboard's natural width, useful for slide/scale math.
 ### `height`
 
 The child artboard's natural height.
+
+
+### `artboard`
+
+The child's artboard, to walk and move its nodes; nil once this
+handle's call has returned. Unlike the handle, the view and the nodes
+reached from it last the whole transition, so `changed` can find them
+for `advance` to move: they read as empty, and take no writes, once
+the transition completes, another one starts, or the child's artboard
+is replaced. A write lands like any other, so the child's own
+animation can overwrite it, and one made in `draw` shows on the next
+frame.
+```lua highlight={2}
+function changed(self: Slide, from: TransitionChild?, to: TransitionChild?, direction: number)
+    local artboard = if to then to.artboard else nil
+    self.title = if artboard then artboard:node('Title') else nil
+end
+```
 
 
 ## Methods

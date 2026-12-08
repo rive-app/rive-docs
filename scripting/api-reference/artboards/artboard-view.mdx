@@ -2,10 +2,11 @@
 title: ArtboardView
 ---
 
-The artboard a script's object lives in, from `context:artboard()`. The
-script does not own it, so it can walk and move its nodes but not draw,
-advance or instance it. Once the object is gone it reads as empty, and
-its nodes as the identity.
+The artboard a script's object lives in, from `context:artboard()`, or a
+transition child's, from `TransitionChild.artboard`. The script does not
+own it, so it can walk and move its nodes but not draw, advance or
+instance it. Once the object is gone, or the transition that lent it
+ends, it reads as empty, and its nodes as the identity.
 
 
 ## Fields
