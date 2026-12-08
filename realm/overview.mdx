@@ -12,54 +12,13 @@ Rive Realm is a curated collection of games and interactive pieces built with Ri
 
 Nothing you publish on rive.app shows up in Realm automatically. You submit a piece, and the Rive team reviews every submission before it goes live.
 
-## Submitting a piece
+## Getting your piece into Realm
 
-{/* TODO: steps through the SUBMIT form, with screenshots. */}
-
-When you submit, you tell Realm two things about your piece: how it fits the screen and which controls it uses.
-
-After you submit, you can see where your submission stands: waiting for review, approved, or changes requested with a note from the team.
-
-## How a piece fits the screen
-
-Choose one of these in the **SCREEN** field.
-
-- **FILLS ANY SCREEN.** Your piece lays itself out for any shape it's given: a phone held upright or sideways, a desktop window, an ultrawide screen. Build it with [Layouts](/editor/layouts/layouts-overview) to make this work. Realm gives it the whole space, with nothing drawn beside it.
-- **FIXED SHAPE.** Your piece keeps the shape you drew it at. Realm scales it to fit the space, centers it, and fills the rest with black. This is the default.
-
-Before approving a piece that fills any screen, the team opens it at three sizes: 390 × 844 (phone upright), 844 × 390 (phone sideways), and 1440 × 900 (desktop). Check yours at those sizes before you submit. Nothing should be cut off, squeezed into a corner, too small to use, or overlapping.
-
-## Controls
-
-Choose which controls your piece supports in the **CONTROLS** field: keyboard and mouse, gamepad, touch, or any combination. Realm uses this to tell players what they need before they start.
-
-{/* TODO: what players see when their device lacks a control the piece needs. */}
-
-## Text fields
-
-On phones and tablets, Realm keeps the on-screen keyboard closed while someone plays, so it never covers your piece. If your piece has a text field people type into, tell Realm when it needs the keyboard:
-
-<Steps>
-  <Step>
-    Add a boolean property named `wantsTextInput` to your Artboard's View Model. Leave it `false` by default.
-  </Step>
-  <Step>
-    On the text field, add a **focus** listener that sets `wantsTextInput` to `true`, and a **blur** listener that sets it to `false`.
-  </Step>
-</Steps>
-
-While `wantsTextInput` is `true`, Realm sends typing to your piece, and phones and tablets open the keyboard.
-
-<Warning>
-Without `wantsTextInput`, your piece still receives key presses such as the arrow keys, but nobody can type into its text fields, on any device.
-</Warning>
-
-<Tip>
-Only set `wantsTextInput` for a field people can edit. For a read-only field, the keyboard would open and type nothing.
-</Tip>
-
-## Reporting when a player finishes
-
-If your piece has an ending, such as a level cleared or the end of a story, add a trigger named `finished` to your Artboard's View Model and fire it when the player reaches it. Realm records each finish. Pieces without the trigger report nothing.
-
-{/* TODO: where creators see finishes (stats). */}
+<CardGroup cols={2}>
+  <Card title="Setting up your file" href="/realm/setting-up-your-file">
+    Make your piece fit any screen, accept typing, and report when a player finishes.
+  </Card>
+  <Card title="Submitting a piece" href="/realm/submitting">
+    Send your piece for review and follow where it stands.
+  </Card>
+</CardGroup>

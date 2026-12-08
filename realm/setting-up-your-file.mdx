@@ -1,0 +1,52 @@
+---
+title: "Setting up your file for Realm"
+sidebarTitle: "Setting up your file"
+description: "Prepare your Rive file so it fits any screen, accepts typing, and reports when a player finishes."
+---
+
+<Note>
+This page is a draft.
+</Note>
+
+Realm plays your piece as it is, so most of what makes it work well happens in your Rive file. None of these are required. Each one makes your piece work better on more devices.
+
+## Fitting any screen
+
+Realm plays pieces on phones held upright or sideways, desktop windows, and ultrawide screens. If you build your piece with [Layouts](/editor/layouts/layouts-overview) so it adapts to any shape, you can submit it as **FILLS ANY SCREEN**, and Realm gives it the whole space. Otherwise, submit it as **FIXED SHAPE**, and Realm scales it to fit with black beside it. See [Submitting a piece](/realm/submitting#choosing-how-your-piece-fits-the-screen).
+
+Before you submit a piece that fills any screen, check it at the three sizes the Rive team reviews it at:
+
+- 390 × 844 (phone upright)
+- 844 × 390 (phone sideways)
+- 1440 × 900 (desktop)
+
+At each size, nothing should be cut off, squeezed into a corner, too small to use, or overlapping.
+
+## Accepting typing in text fields
+
+On phones and tablets, Realm keeps the on-screen keyboard closed while someone plays, so it never covers your piece. If your piece has a text field people type into, tell Realm when it needs the keyboard:
+
+<Steps>
+  <Step>
+    Add a boolean property named `wantsTextInput` to your Artboard's View Model. Leave it `false` by default.
+  </Step>
+  <Step>
+    On the text field, add a **focus** listener that sets `wantsTextInput` to `true`, and a **blur** listener that sets it to `false`.
+  </Step>
+</Steps>
+
+While `wantsTextInput` is `true`, Realm sends typing to your piece, and phones and tablets open the keyboard.
+
+<Warning>
+Without `wantsTextInput`, your piece still receives key presses such as the arrow keys, but nobody can type into its text fields, on any device.
+</Warning>
+
+<Tip>
+Only set `wantsTextInput` for a field people can edit. For a read-only field, the keyboard would open and type nothing.
+</Tip>
+
+## Reporting when a player finishes
+
+If your piece has an ending, such as a level cleared or the end of a story, add a trigger named `finished` to your Artboard's View Model and fire it when the player reaches it. Realm records each finish. Pieces without the trigger report nothing.
+
+{/* TODO: where creators see finishes (stats). */}
