@@ -420,6 +420,10 @@ Now we add methods that provide a clean interface for gameplay without having to
   <Tab title="Async API">
     With the async API, reading a value from Rive returns a `Future` that finishes on a later frame, so `Health` can't read it straight away. Instead, it returns our copy of the value, which we update when we write health and when the Rive file changes it.
 
+    <Note>
+      This example assumes the controller stays enabled while its widget is in use. If you disable the controller separately or reload the widget, read the current health value with `GetValueAsync()` and update `m_health` before calling `Damage()` or `Heal()` again. `Subscribe` only reports changes, so it doesn't send the current value when you subscribe.
+    </Note>
+
     First, add a `Health` property that returns our copy when available:
 
     ```csharp

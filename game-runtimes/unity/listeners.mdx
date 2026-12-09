@@ -32,11 +32,13 @@ Hit testing controls how pointer events interact with **Rive Widgets** and the c
 
 - **Translucent**: The widget only blocks pointer events where there's an interactive element (listener) at the pointer location. If no listener is hit, the event passes through to content behind the widget.
 
-- **Transparent**: All pointer events pass through to content behind the widget, but Rive listeners still detect and respond to pointer events. This allows simultaneous interaction with both the widget and background content.
-
 - **None**: The widget doesn't perform any hit testing and ignores all pointer events.
 
 This flexibility allows you to create layered interactive experiences while controlling precisely how pointer events are handled at each layer.
+
+<Note>
+  The **Transparent** option has been removed. Existing widgets using it now use **Translucent**, so pointer events only pass through when no Rive listener is hit.
+</Note>
 
 <Note>
   In a panel with its **Threading Mode** set to **Background Thread**, **Translucent** widgets still hit test synchronously, so Unity can resolve raycasts straight away. Use **Opaque** for pointer input that never waits for Rive. See [Sync and async APIs](/game-runtimes/unity/fundamentals#sync-and-async-apis).

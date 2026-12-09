@@ -764,6 +764,8 @@ How you listen for changes depends on the API:
 - **Sync API:** add a handler to a property's `OnValueChanged` event, or `OnTriggered` for triggers, and remove it with `-=` when you're done.
 - **Async API:** call `Subscribe` on a property handle. It returns a `PropertySubscription`. Keep it, and call `Dispose()` on it to stop the callback, in place of `-=`. Disposing the view model instance handle also stops every subscription made through it.
 
+If the widget reloads, dispose the old subscriptions and view model instance handle before creating new ones. Otherwise, the old subscriptions will keep the instance handle alive.
+
 With the async API, callbacks run on the main thread after each advance that changed the value, and get the new value. `Subscribe` doesn't call back with the current value, so read it with `GetValueAsync` if you need it. Reads come back in order with the callbacks, so an older value never follows a newer one.
 
 <Tabs>
@@ -881,6 +883,15 @@ With the async API, callbacks run on the main thread after each advance that cha
     {
         if (riveWidget.Status == WidgetStatus.Loaded)
         {
+            // Clean up old subscriptions and handles first.
+            numberSubscription?.Dispose();
+            stringSubscription?.Dispose();
+            boolSubscription?.Dispose();
+            colorSubscription?.Dispose();
+            enumSubscription?.Dispose();
+            triggerSubscription?.Dispose();
+            viewModelInstance?.Dispose();
+
             viewModelInstance = riveWidget.StateMachineHandle.GetViewModelInstance();
 
             // Subscribe to properties, keeping each subscription so it can be stopped later
@@ -1045,6 +1056,10 @@ With the async API, callbacks run on the main thread after each advance that cha
             // Loading ahead of time keeps the decode off the first frame that uses the image
             m_lightImageAsset.LoadAsync();
             m_darkImageAsset.LoadAsync();
+            // Clean up old subscriptions and handles first.
+            imageSubscription?.Dispose();
+            viewModelInstance?.Dispose();
+
             viewModelInstance = riveWidget.StateMachineHandle.GetViewModelInstance();
 
             // Get the image property by name
@@ -1170,6 +1185,10 @@ With the sync API, `Value` is set-only.
         if (riveWidget.Status == WidgetStatus.Loaded)
         {
             m_headingFont.LoadAsync();
+            // Clean up old subscriptions and handles first.
+            fontSubscription?.Dispose();
+            viewModelInstance?.Dispose();
+
             viewModelInstance = riveWidget.StateMachineHandle.GetViewModelInstance();
 
             FontPropertyHandle fontProperty = viewModelInstance.GetFontProperty("headingFont");
@@ -1570,48 +1589,69 @@ Destroying or releasing the source texture before step 2 is tolerated (the bound
     {
         if (riveWidget.Status == WidgetStatus.Loaded)
         {
+            // Clean up old subscriptions and handles first.
+            listSubscription?.Dispose();
+            viewModelInstance?.Dispose();
+
             viewModelInstance = riveWidget.StateMachineHandle.GetViewModelInstance();
 
             // Get the list property by name
             ListPropertyHandle listProperty = viewModelInstance.GetListProperty("todos");
 
-            Debug.Log($"List count: {await listProperty.GetCountAsync()}");
-
-            // Set up change callback
+            // Set up the callback before the first await.
             listSubscription = listProperty.Subscribe(OnListChanged);
+            ViewModelInstanceHandle instance = viewModelInstance;
 
-            // Get the view model for creating new instances
-            ViewModelHandle todoItemVM = riveWidget.FileHandle.GetViewModel("TodoItem");
-
-            // Create a blank instance from the view model
-            ViewModelInstanceHandle newTodo = todoItemVM.InstantiateBlank();
-            newTodo.GetStringProperty("description").SetValue("Buy groceries");
-
-            // Add the newly created instance to the list
-            listProperty.Add(newTodo);
-
-            // Insert an instance at a specific index. The index comes first.
-            ViewModelInstanceHandle anotherTodo = todoItemVM.InstantiateBlank();
-            listProperty.Insert(0, anotherTodo); // Insert at beginning
-
-            // Access items by index
-            int count = await listProperty.GetCountAsync();
-            for (int i = 0; i < count; i++)
+            try
             {
-                ViewModelInstanceHandle item = listProperty.GetInstanceAt(i);
-                Debug.Log($"Item {i}: {await item.GetStringProperty("description").GetValueAsync()}");
+                Debug.Log($"List count: {await listProperty.GetCountAsync()}");
+                if (instance.IsDisposed) return;
+
+                // Get the view model for creating new instances
+                ViewModelHandle todoItemVM = riveWidget.FileHandle.GetViewModel("TodoItem");
+
+                // Create a blank instance from the view model
+                ViewModelInstanceHandle newTodo = todoItemVM.InstantiateBlank();
+                newTodo.GetStringProperty("description").SetValue("Buy groceries");
+
+                // Add the newly created instance to the list
+                listProperty.Add(newTodo);
+
+                // Insert an instance at a specific index. The index comes first.
+                ViewModelInstanceHandle anotherTodo = todoItemVM.InstantiateBlank();
+                listProperty.Insert(0, anotherTodo); // Insert at beginning
+
+                // Access items by index
+                int count = await listProperty.GetCountAsync();
+                if (instance.IsDisposed) return;
+                for (int i = 0; i < count; i++)
+                {
+                    ViewModelInstanceHandle item = listProperty.GetInstanceAt(i);
+                    string description = await item.GetStringProperty("description").GetValueAsync();
+                    if (instance.IsDisposed) return;
+                    Debug.Log($"Item {i}: {description}");
+                }
+
+                // Remove a specific instance from the list
+                listProperty.Remove(newTodo);
+
+                // Remove instance at index
+                listProperty.RemoveAt(0);
+
+                // Swap two instances in the list at index 0 and 1
+                int remaining = await listProperty.GetCountAsync();
+                if (!instance.IsDisposed && remaining > 1)
+                {
+                    listProperty.Swap(0, 1);
+                }
             }
-
-            // Remove a specific instance from the list
-            listProperty.Remove(newTodo);
-
-            // Remove instance at index
-            listProperty.RemoveAt(0);
-
-            // Swap two instances in the list at index 0 and 1
-            if (await listProperty.GetCountAsync() > 1)
+            catch (RiveException) when (instance.IsDisposed)
             {
-                listProperty.Swap(0, 1);
+                // The widget was reloaded or destroyed while we were waiting.
+            }
+            catch (System.OperationCanceledException) when (instance.IsDisposed)
+            {
+                // Pending reads can be canceled when Rive shuts down.
             }
         }
     }
@@ -1742,6 +1782,10 @@ A bindable artboard is a runtime wrapper for interacting with artboards through 
     {
         if (riveWidget.Status == WidgetStatus.Loaded)
         {
+            // Clean up old subscriptions and handles first.
+            artboardSubscription?.Dispose();
+            viewModelInstance?.Dispose();
+
             viewModelInstance = riveWidget.StateMachineHandle.GetViewModelInstance();
 
             // Get the artboard property by name
@@ -1757,7 +1801,15 @@ A bindable artboard is a runtime wrapper for interacting with artboards through 
             // Load external file if needed
             if (m_externalRiveAsset != null)
             {
-                externalFile = await FileHandle.LoadAsync(m_externalRiveAsset);
+                ViewModelInstanceHandle instance = viewModelInstance;
+                FileHandle loaded = await FileHandle.LoadAsync(m_externalRiveAsset);
+                if (instance.IsDisposed)
+                {
+                    loaded.Dispose();
+                    return;
+                }
+                externalFile?.Dispose();
+                externalFile = loaded;
             }
         }
     }
