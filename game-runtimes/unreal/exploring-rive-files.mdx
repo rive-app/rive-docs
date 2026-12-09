@@ -1,0 +1,152 @@
+---
+title: "Exploring a Rive file"
+sidebarTitle: "Exploring Rive files"
+description: "Open a Rive File asset to play its Artboards, try its View Model data, and see what it binds before you use it in your game."
+---
+
+When you import a `.riv`, Unreal creates a **Rive File** asset. Double-click it to see what's inside: each Artboard playing with its State Machine, the View Model data it binds, and the Artboards, View Models and enums the file defines.
+
+Use it to check a file before you build widgets and Blueprints around it, and to try values without leaving Unreal. Values you change here are a preview. They reset when you close the asset, and Unreal never saves them to the asset or the `.riv`.
+
+## Opening a Rive file
+
+<Steps>
+  <Step>
+    Import a `.riv` into the Content Browser, as in [Getting started](/game-runtimes/unreal/getting-started).
+  </Step>
+  <Step>
+    Double-click the **Rive File** asset.
+  </Step>
+</Steps>
+
+The asset opens with these panels:
+
+1. **Viewport**: the selected Artboard, playing.
+2. **View Model**: the data bound to that Artboard, which you can edit.
+3. **Details**: everything the file defines, and where it was imported from.
+4. **Binding Log**: each change to the bound data as it happens.
+
+The toolbar picks what plays in the viewport and reimports the file.
+
+<Frame>
+  <img
+    src="/images/unreal/exploring-rive-file-overview.png"
+    alt="A Rive File asset open in Unreal, with numbered badges on the viewport (1), the View Model tab (2), the Details tab (3) and the Binding Log (4)"
+  />
+</Frame>
+
+## Playing Artboards and State Machines
+
+The viewport shows one Artboard at a time, running one State Machine. Select another from the **Artboard** and **State Machine** dropdowns in the toolbar. **Default** plays the Artboard's default State Machine.
+
+Click **Pause** to hold the current frame and **Play** to carry on. **Restart** starts the State Machine again from its first frame. If you restart while paused, the viewport holds the first frame.
+
+## Changing how the preview is displayed
+
+The pills along the top of the viewport set how the Artboard is drawn. They change only the preview.
+
+- **Widget size**: the size of the widget the Artboard draws in. **Fill Viewport** uses the whole viewport. The other sizes match common landscape, portrait and square screens, such as 16:9 at 1920 by 1080, or 9:19.5 at 1170 by 2532. Toggle **Show Widget Bounds** to outline the widget. The size matters most for the **None**, **Scale Down** and **Layout** fits. A Rive Widget in your game takes its size from its UMG layout.
+- **Fit** and **Alignment**: how the Artboard fits inside the widget, and where it sits. These are the same options as a Rive Widget's **Fit Type** and **Alignment**, so you can compare them before you set them on a widget.
+- **Zoom**: **Fit to Viewport**, or 100% to 800%. You can also zoom with the mouse wheel. Drag to pan when the widget is larger than the viewport.
+
+The zoom menu has two modes:
+
+- **Re-render** draws the Artboard again at the zoomed size. Vectors stay sharp, and embedded images show their own resolution.
+- **Magnify Pixels** enlarges the pixels drawn at the widget's real size, so you can check edges and small text pixel by pixel. From 400%, a grid outlines each pixel. The zoom pill shows the mode, for example **400% · Pixels**.
+
+To put every display setting back, open the viewport options menu (**≡**) and select **Reset Preview Display**.
+
+<Frame>
+  <img
+    src="/images/unreal/exploring-rive-file-zoom-menu.png"
+    alt="The viewport showing the Artboard in a 9:19.5 portrait widget with its bounds outlined, and the zoom menu open with its zoom levels and modes"
+  />
+</Frame>
+
+## Trying the file's data
+
+The **View Model** tab shows the data bound to the Artboard in the viewport. A summary under the **View Model** dropdown names the Artboard, its size, its State Machine, its View Model and the instance bound to it.
+
+### Choosing what to bind
+
+Two dropdowns choose what's bound:
+
+- **View Model**, at the top of the tab, starts on the Artboard's default View Model, marked **(default)**. Select any other View Model in the file to see how the Artboard behaves with it, or **None** to bind nothing. When you pick one that isn't the default, a note under the row says that binds made for the default may not resolve.
+- **Preview Instance**, under **Binding**, lists that View Model's instances from the file, with the Artboard's default marked **default**, plus **{'--Blank--'}**, an instance with no saved values.
+
+Your picks last until you close the asset, so they stay in place when you switch Artboards or restart.
+
+### Changing values
+
+Each property of the bound instance has a row:
+
+- **String**, **Number**, **Boolean**, **Color** and **Enum** properties have the same controls as other Details panels in Unreal. **Color** opens the color picker.
+- **Trigger** properties have a **Fire** button.
+- **Image** properties take a texture from your project, and **Font** properties a font face. **Artboard** properties take one of the file's Artboards. Until you pick one, these rows read **from file**.
+
+Each change reaches the Artboard straight away, and its State Machine reacts as it would in your game.
+
+<Frame>
+  <img
+    src="/images/unreal/exploring-rive-file-edited-values.png"
+    alt="The health and shield values edited in the View Model tab, the card's bars updated to match, reset arrows beside the edited rows, and the edits in the Binding Log marked (preview)"
+  />
+</Frame>
+
+When a value differs from the file's, its row shows a reset arrow that puts the file's value back. The reset arrow on **Preview Instance** resets every value at once. Resetting doesn't restart the State Machine.
+
+### Nested View Models and lists
+
+A View Model property opens as a group with a row for each of its properties, which you can edit at any depth. If an instance appears inside itself, the inner copy reads **(shown above)** instead of opening again.
+
+A list shows how many items it has, for example **3 Array elements**, with a row for each item:
+
+- To add an item, open the add menu and select an instance, or **{'--Blank--'}**.
+- To remove an item, open its drop-down and select **Delete**. To remove them all, click the remove-all button.
+
+Items that come from the file are marked **(view only)**. Items you add can be edited.
+
+## Watching data change
+
+The **Binding Log** lists each change to the bound data as it happens:
+
+- Which instance is bound, and when you pick an Artboard or State Machine or restart.
+- Values you change in the **View Model** tab, marked **(preview)**.
+- Values Rive changes itself, for example from a State Machine.
+- Triggers firing, and items added to or removed from lists.
+
+Use **Search Log** to find a property, and **Filters** to show only **Bindings**, **Preview Edits** or **Changes from Rive**. **Clear** empties the list.
+
+The same lines go to the Output Log under the `LogRiveDataBinding` category. To react to these changes in your game, see [Observing View Model changes](/game-runtimes/unreal/observing-viewmodel-changes).
+
+## Reading what the file defines
+
+The **Details** tab lists everything the file defines, whichever Artboard is in the viewport:
+
+- **Artboards**: each Artboard's size, State Machines, default View Model and default instance.
+- **View Models**: each View Model's properties and instances, and its default instance.
+- **Enum Definitions**: each enum and its values.
+
+Searching the Details tab also matches enum values, so you can find which enum a value belongs to.
+
+<Frame>
+  <img
+    src="/images/unreal/exploring-rive-file-details.png"
+    alt="The Details tab listing each Artboard with its size, default View Model, default instance and State Machines, and each View Model with its instances and properties"
+  />
+</Frame>
+
+## Updating the file
+
+When the `.riv` changes, click **Reimport** in the toolbar. The preview rebuilds with the new file, and keeps your Artboard and View Model picks if they still exist.
+
+The **Source** category in the **Details** tab shows where the file was imported from:
+
+- **Source File** is the `.riv` that **Reimport** reads. Click the folder button to show it in your file browser, or **...** to pick a different `.riv`. If nothing is at that path, the row reads **missing**.
+- **Rive File** links the asset to its file in the Rive Editor. Enter the file's link or ID. When a `rive.yaml` next to the source file has a `push.fileId`, the row offers it, and **Use it** sets the link.
+
+Once the link is set, click **Edit in Rive** in the toolbar to open the file in the Rive Editor in your browser. When you're done, export a new `.riv` and click **Reimport**.
+
+<Note>
+  The **Rive File** link is the one setting here that's saved with the asset. Save the asset after you set it.
+</Note>
