@@ -177,6 +177,46 @@ renderer:restore()
 ```
 
 
+### `drawingPasses`
+
+{/* drawingPasses: (self: Artboard<T>) -> {number} */}
+<div class="signature">
+```lua
+drawingPasses() -> {number}
+```
+</div>
+
+The drawing passes the artboard's drawables draw in, nested artboards
+included, lowest first. A pass draws after every lower one, whichever
+artboard its drawables are in. `draw` draws them all in order.
+
+
+### `drawPass`
+
+{/* drawPass: (self: Artboard<T>, renderer: Renderer, pass: number) -> () */}
+<div class="signature">
+```lua
+drawPass(renderer: Renderer, pass: number) -> ()
+```
+</div>
+
+Draws only what draws in this drawing pass (-16 to 15), under the
+transforms and clips the whole draw would apply, so a script can draw
+the passes one at a time and give one an effect of its own.
+```lua
+for _, pass in artboard:drawingPasses() do
+  if pass == GLOW then
+    renderer:save()
+    renderer:setColorModulation(Color.rgba(255, 220, 120, 255))
+    artboard:drawPass(renderer, pass)
+    renderer:restore()
+  else
+    artboard:drawPass(renderer, pass)
+  end
+end
+```
+
+
 ### `propertyKey`
 
 {/* propertyKey: (self: Artboard<T>, name: string) -> PropertyKey */}
