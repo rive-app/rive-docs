@@ -1,0 +1,77 @@
+---
+title: "How Realm royalties work"
+sidebarTitle: "Realm royalties"
+description: "How creators earn money from play on the Realm."
+noindex: true
+---
+
+## How the money is shared
+
+Each month Rive puts money into a pool. Ad money will be added later. The pool is shared between creators by how many hours people played their titles that month.
+
+```mermaid
+flowchart LR
+  R["Rive"] --> P["This month's pool"]
+  A["Ads, later"] -.-> P
+  L["Shares nobody could be paid last month"] --> P
+  P --> S["Shared by hours played"]
+  S --> C["Your share"]
+```
+
+Here's a month with made-up numbers. The pool is $1,000 and people played 1,000 counted hours, so each hour is worth $1.
+
+| Creator | Counted hours | Share | What happens |
+| --- | --- | --- | --- |
+| Ana | 400 | $400 | Paid |
+| Ben | 300 | $300 | Hasn't qualified yet, so it goes into next month's pool |
+| Cara | 200 | $200 | Waits for her until she sets up her payout account |
+| Dev | 100 | $100 | On the Free plan, so it goes into next month's pool |
+
+## What counts as play
+
+Play counts when the player is signed in with a confirmed email and is active, on the Realm website or in the Mac app. The clock stops after 30 seconds without input. Each player adds up to 1 hour a day to each title, and your own play doesn't count. Fake play is removed before each payout.
+
+## How a month runs
+
+```mermaid
+flowchart LR
+  A["During the month<br/>Play is counted"] --> B["1st to 5th<br/>Rive checks the month"]
+  B --> C["5th<br/>The month closes"]
+  C --> D["By the 15th<br/>Payouts go out"]
+```
+
+You're paid for a month when you've qualified and been approved by the end of that month, and you're on the [Cadet plan or higher](https://rive.app/pricing) when it closes on the 5th. Months use UTC.
+
+Payments are in US dollars. Balances under $30 carry over to the next month. Earnings still unpaid after 12 months go back into the pool.
+
+## Your numbers
+
+**Make** > **Stats** shows your progress toward the threshold and an estimate for this month, updated every few minutes. The estimate can change until the month closes, because it depends on how much everyone played. You only see your own numbers.
+
+## From your first title to getting paid
+
+Once you reach the threshold, you stay qualified.
+
+```mermaid
+flowchart TD
+  A["Your title is approved"] --> B["50 hours from 250 players in 90 days"]
+  B --> C["Apply from Make > Stats"]
+  C --> D["Rive reviews your application"]
+  D --> E["Set up your payout account"]
+  E --> F["Paid each month"]
+```
+
+<Steps>
+  <Step title="Get a title approved">
+    Submit a title to the Realm. Play counts from when it's approved.
+  </Step>
+  <Step title="Reach the threshold">
+    Get 50 hours of play from 250 different signed-in players within 90 days, across all your titles.
+  </Step>
+  <Step title="Apply for royalties">
+    Apply from **Make** > **Stats**. Rive reviews every application and emails you the result.
+  </Step>
+  <Step title="Set up payouts">
+    Connect a payout account once you're approved. Your earnings wait for you until it's set up.
+  </Step>
+</Steps>
