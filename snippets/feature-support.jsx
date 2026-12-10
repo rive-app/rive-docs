@@ -373,7 +373,7 @@ export const FeatureSupportGroup = ({
                 android: { supported: true, version: "11.11.0+" },
                 cpp: { supported: true, description: "Supported" },
                 unity: { supported: true, version: "0.4.5-canary.34+" },
-                unreal: { supported: false, description: "Coming soon" }
+                unreal: { supported: true, version: "VERSION_TBD" }
             }
         },
         dataBindingFonts: {
