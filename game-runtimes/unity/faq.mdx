@@ -37,6 +37,17 @@ If Unity crashes while upgrading the package, close the Unity Editor, update the
 
 See: [Getting Started](/game-runtimes/unity/getting-started).
 
+## What happens when I set a property more than once in the same frame with the async API?
+
+With the async API, `SetValue` and `Fire` are queued and run in the order you called them, before the widget's next advance. The state machine reads property values when it advances, so it only sees where your changes ended up:
+
+- **Numbers, strings, booleans, colors, and enums:** only the last value counts. For example, setting a boolean to `false` and then back to `true` in the same frame is the same as leaving it `true`, so transitions that check for `false` don't happen.
+- **Triggers:** every trigger you fire is seen on the next advance, whatever order you fired them in. The state machine checks Any State transitions first, then the current state's, in the order they're listed in the Rive Editor. A trigger that no transition uses on that advance is gone after it.
+- **Reads:** a `GetValueAsync` called after your changes runs after them too, so it returns the last value you set.
+- **Subscriptions:** you get one callback for the advance, with the value it ended up with, not one for each value in between. You still get it if the value ended up where it started, and a trigger fired more than once gives one callback.
+
+See: [Sync and async APIs](/game-runtimes/unity/fundamentals#sync-and-async-apis).
+
 ## How do I report a bug or crash?
 
 If you hit a crash or unexpected behavior, please file an issue in the [rive-unity GitHub repo](https://github.com/rive-app/rive-unity/issues).
