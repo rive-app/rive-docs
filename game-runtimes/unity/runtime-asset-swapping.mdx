@@ -94,6 +94,7 @@ How you provide the replacement assets depends on the [API](/game-runtimes/unity
     [SerializeField] private Asset asset;
     [SerializeField] private FontOutOfBandAsset m_fontOobAsset;
     private FileHandle m_file;
+    private bool m_destroyed;
 
     // The font's asset id, from the Rive Editor
     private const uint FontAssetId = 887377;
@@ -104,11 +105,20 @@ How you provide the replacement assets depends on the [API](/game-runtimes/unity
         {
             { FontAssetId, m_fontOobAsset },
         };
-        m_file = await FileHandle.LoadAsync(asset, assets);
+        FileHandle file = await FileHandle.LoadAsync(asset, assets);
+
+        // We were destroyed while the file was loading, so free it now.
+        if (m_destroyed)
+        {
+            file.Dispose();
+            return;
+        }
+        m_file = file;
     }
 
     private void OnDestroy()
     {
+        m_destroyed = true;
         m_file?.Dispose();
     }
     ```

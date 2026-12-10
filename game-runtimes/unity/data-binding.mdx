@@ -656,53 +656,75 @@ Auto Bind creates a new default instance for each widget, so those defaults are 
         // Check if the widget is loaded before accessing the view model instance
         if (riveWidget.Status == WidgetStatus.Loaded)
         {
+            // Clean up the old handle first.
+            viewModelInstance?.Dispose();
             viewModelInstance = riveWidget.StateMachineHandle.GetViewModelInstance();
 
-        //==========================================================================
-        // STRING PROPERTIES
-        //==========================================================================
-            StringPropertyHandle stringProperty = viewModelInstance.GetStringProperty("title");
-            Debug.Log($"String value: {await stringProperty.GetValueAsync()}");
-            stringProperty.SetValue("New Text");
+            // Keep this load's instance. If the widget reloads while we're waiting, it's disposed and we stop.
+            ViewModelInstanceHandle instance = viewModelInstance;
 
-        //==========================================================================
-        // NUMBER PROPERTIES
-        //==========================================================================
-            NumberPropertyHandle numberProperty = viewModelInstance.GetNumberProperty("count");
-            Debug.Log($"Number value: {await numberProperty.GetValueAsync()}");
-            numberProperty.SetValue(42.5f);
+            try
+            {
+            //==========================================================================
+            // STRING PROPERTIES
+            //==========================================================================
+                StringPropertyHandle stringProperty = instance.GetStringProperty("title");
+                Debug.Log($"String value: {await stringProperty.GetValueAsync()}");
+                if (instance.IsDisposed) return;
+                stringProperty.SetValue("New Text");
 
-        //==========================================================================
-        // BOOLEAN PROPERTIES
-        //==========================================================================
-            BooleanPropertyHandle boolProperty = viewModelInstance.GetBooleanProperty("isActive");
-            Debug.Log($"Boolean value: {await boolProperty.GetValueAsync()}");
-            boolProperty.SetValue(true);
+            //==========================================================================
+            // NUMBER PROPERTIES
+            //==========================================================================
+                NumberPropertyHandle numberProperty = instance.GetNumberProperty("count");
+                Debug.Log($"Number value: {await numberProperty.GetValueAsync()}");
+                if (instance.IsDisposed) return;
+                numberProperty.SetValue(42.5f);
 
-        //==========================================================================
-        // COLOR PROPERTIES
-        //==========================================================================
-            ColorPropertyHandle colorProperty = viewModelInstance.GetColorProperty("backgroundColor");
-            // Using Unity Color (float values 0-1)
-            UnityEngine.Color currentColor = await colorProperty.GetValueAsync();
-            colorProperty.SetValue(new UnityEngine.Color(1, 0, 0, 1)); // Red color
-            // Color32 (byte values 0-255) converts to Color
-            colorProperty.SetValue(new Color32(0, 255, 0, 255)); // Green color
+            //==========================================================================
+            // BOOLEAN PROPERTIES
+            //==========================================================================
+                BooleanPropertyHandle boolProperty = instance.GetBooleanProperty("isActive");
+                Debug.Log($"Boolean value: {await boolProperty.GetValueAsync()}");
+                if (instance.IsDisposed) return;
+                boolProperty.SetValue(true);
 
-        //==========================================================================
-        // ENUM PROPERTIES
-        //==========================================================================
-            EnumPropertyHandle enumProperty = viewModelInstance.GetEnumProperty("category");
-            Debug.Log($"Enum current value: {await enumProperty.GetValueAsync()}");
-            IReadOnlyList<string> enumValues = await enumProperty.GetEnumValuesAsync();
-            Debug.Log($"Enum available values: {string.Join(", ", enumValues)}");
-            enumProperty.SetValue("option_name");
+            //==========================================================================
+            // COLOR PROPERTIES
+            //==========================================================================
+                ColorPropertyHandle colorProperty = instance.GetColorProperty("backgroundColor");
+                // Using Unity Color (float values 0-1)
+                UnityEngine.Color currentColor = await colorProperty.GetValueAsync();
+                if (instance.IsDisposed) return;
+                colorProperty.SetValue(new UnityEngine.Color(1, 0, 0, 1)); // Red color
+                // Color32 (byte values 0-255) converts to Color
+                colorProperty.SetValue(new Color32(0, 255, 0, 255)); // Green color
 
-        //==========================================================================
-        // TRIGGER PROPERTIES
-        //==========================================================================
-            TriggerPropertyHandle triggerProperty = viewModelInstance.GetTriggerProperty("onSubmit");
-            triggerProperty.Fire(); // Fire the trigger
+            //==========================================================================
+            // ENUM PROPERTIES
+            //==========================================================================
+                EnumPropertyHandle enumProperty = instance.GetEnumProperty("category");
+                Debug.Log($"Enum current value: {await enumProperty.GetValueAsync()}");
+                if (instance.IsDisposed) return;
+                IReadOnlyList<string> enumValues = await enumProperty.GetEnumValuesAsync();
+                if (instance.IsDisposed) return;
+                Debug.Log($"Enum available values: {string.Join(", ", enumValues)}");
+                enumProperty.SetValue("option_name");
+
+            //==========================================================================
+            // TRIGGER PROPERTIES
+            //==========================================================================
+                TriggerPropertyHandle triggerProperty = instance.GetTriggerProperty("onSubmit");
+                triggerProperty.Fire(); // Fire the trigger
+            }
+            catch (RiveException) when (instance.IsDisposed)
+            {
+                // The widget was reloaded or destroyed while we were waiting.
+            }
+            catch (System.OperationCanceledException) when (instance.IsDisposed)
+            {
+                // Pending reads can be canceled when Rive shuts down.
+            }
         }
     }
 

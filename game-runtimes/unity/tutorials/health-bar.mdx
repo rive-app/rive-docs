@@ -353,10 +353,10 @@ Add the following methods inside `HealthBarController`:
         }
     }
 
-    // Rive calls these on the main thread after an advance that changed the value or fired the trigger. We keep our copy of health up to date and invoke our UnityEvents to notify other scripts of the changes.
+    // Rive calls these on the main thread after an advance that changed the value or fired the trigger. We invoke our UnityEvents to notify other scripts of the changes.
+    // m_health stays the source of truth: a callback can report a value from before a later Damage() or Heal() call.
     private void HandleHealthChangedFromRive(float newValue)
     {
-        m_health = newValue;
         OnHealthChanged.Invoke(newValue);
     }
 
@@ -418,10 +418,10 @@ Now we add methods that provide a clean interface for gameplay without having to
     ```
   </Tab>
   <Tab title="Async API">
-    With the async API, reading a value from Rive returns a `Future` that finishes on a later frame, so `Health` can't read it straight away. Instead, it returns our copy of the value, which we update when we write health and when the Rive file changes it.
+    With the async API, reading a value from Rive returns a `Future` that finishes on a later frame, so `Health` can't read it straight away. Instead, it returns our copy of the value, which we update whenever we write health. Our copy is the source of truth, since a subscription callback can report a value from before a later write.
 
     <Note>
-      This example assumes the controller stays enabled while its widget is in use. If you disable the controller separately or reload the widget, read the current health value with `GetValueAsync()` and update `m_health` before calling `Damage()` or `Heal()` again. `Subscribe` only reports changes, so it doesn't send the current value when you subscribe.
+      This example assumes the Rive file doesn't change health itself. If it does, or if you reload the widget, read the current health value with `GetValueAsync()` and update `m_health` before calling `Damage()` or `Heal()` again. `Subscribe` only reports changes, so it doesn't send the current value when you subscribe.
     </Note>
 
     First, add a `Health` property that returns our copy when available:
@@ -905,7 +905,6 @@ This approach separates your game logic from visual presentation. As long as you
 
         private void HandleHealthChangedFromRive(float newValue)
         {
-            m_health = newValue;
             OnHealthChanged.Invoke(newValue);
         }
 
