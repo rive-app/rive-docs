@@ -1,0 +1,31 @@
+---
+title: "Layouts and scale"
+description: "Size an Artboard to its widget or render target with the Layout fit, and control how large its content draws."
+---
+
+With **Fit Type** set to **Layout**, Rive resizes the Artboard to fill the space it draws into, so a responsive Layout reflows instead of stretching. Two settings decide how many pixels each layout point covers. Layout scripts receive that same number.
+
+## Scale Factor
+
+**Scale Factor** sets how many pixels one layout point covers. At 2, a widget 800 pixels wide gets an Artboard 400 points wide, and everything in it draws twice as large. Widgets and render targets both use it.
+
+## Scale Layout by DPI
+
+Widgets lay out in UMG units, and UMG scales those units to pixels with the project's DPI scaling, for example by 2 on a 4K screen. Rive's Layout fit works in pixels.
+
+Toggle **Scale Layout by DPI** on a widget to multiply **Scale Factor** by UMG's DPI scale. The Artboard then gets the same size in points as the widget has in UMG units, so its text and spacing match the UI around it at any resolution. With it off, a Layout gets more points on a higher resolution screen and draws smaller than the rest of the UI.
+
+Render targets don't use DPI scaling. A render target draws into a texture of the size you set, and that texture can show on a mesh, in a material, or across a widget, at any size on screen. To make a render target sharper, raise its resolution and its **Scale Factor** together. The Layout keeps the same size in points.
+
+## Layout scripts
+
+A Layout script's `resize` callback receives a `scale` argument: the pixels per layout point where the Artboard draws. The Unreal runtime reports:
+
+- **Widgets**: **Scale Factor** × UMG's DPI scale when **Scale Layout by DPI** is on, otherwise **Scale Factor**.
+- **Render targets**: **Scale Factor**, in texture pixels.
+
+The value is reported for every fit, not only **Layout**. When it changes, Rive calls `resize` again. See [`resize`](/scripting/api-reference/interfaces/layout#resize) for the callback.
+
+<Info>
+  When two widgets show the same Artboard at different scales, the one that resized last sets the value.
+</Info>
