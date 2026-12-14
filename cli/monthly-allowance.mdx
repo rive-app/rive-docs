@@ -17,10 +17,11 @@ unlimited and never count against the allowance.
 |---|---|
 | Free | {{cliAllowanceFree}} publishes and pushes, combined |
 | Cadet | {{cliAllowanceCadet}} publishes and pushes, combined |
-| Voyager | {{cliAllowanceVoyager}} publishes and pushes per seat, combined and shared across the Workspace. Top-up credits cover more. |
+| Voyager | {{cliAllowanceVoyager}} publishes and pushes combined per paid seat, shared across the Workspace. Each additional publish or push uses {{cliOverageCostVoyager}} in Workspace credits. |
 | Enterprise | Set in your agreement |
 
-Student plans and legacy paid plans have no monthly allowance. See
+The CLI's usage warnings and limit messages show the allowance for your Workspace.
+Student plans have no monthly limit. See
 [Pricing](/account-admin/pricing) for what else each plan includes.
 
 ## Which Workspace counts
@@ -124,7 +125,7 @@ When 20% or less of the allowance is left, the CLI prints one warning per run. T
 warning shows the Workspace, how many actions are left, and when the allowance resets:
 
 ```text
-CLI allowance in Acme Studio: 8 of {{cliAllowanceFree}} publishes and pushes left this month (resets Dec 1). Upgrade: https://rive.app/pricing
+CLI allowance in Acme Studio: 4 of {{cliAllowanceFree}} publishes and pushes left this month (resets Dec 1). Upgrade: https://rive.app/pricing
 ```
 
 Admins of that Workspace get the link to upgrade. In its place, everyone else gets
@@ -134,10 +135,10 @@ With `--publish --format=json`, the warning is in `warnings`.
 
 ## Past the allowance on Voyager
 
-When a Voyager Workspace uses up its monthly allowance, CLI publishes and pushes
-continue on the Workspace's top-up credits, the same credits the Rive Agent uses.
-Each action uses $0.01 in credits. The CLI tells you and your agent when an action
-was paid with credits and how much is left. When the credits run out, the CLI stops
+When a Voyager Workspace uses up its shared monthly allowance, each additional CLI
+publish or push uses {{cliOverageCostVoyager}} from the same credit balance the Rive Agent uses.
+The Workspace uses included credits before top-up credits. The CLI shows when an
+action uses credits and how much is left. When the credits run out, the CLI stops
 and links to where you can top up.
 
 ## When the allowance is used up
@@ -145,8 +146,9 @@ and links to where you can top up.
 The CLI checks the allowance before a push starts. A push that fails this check sends
 nothing.
 
-The CLI stops the action and does not retry it. It prints the reset date and how to
-upgrade, and exits with code `9`:
+On Free and Cadet, the CLI stops when the monthly allowance runs out. On Voyager,
+it stops when the allowance runs out and Workspace credits can't cover the next
+action. In either case, it exits with code `9` without retrying. For example, on Free:
 
 ```text
 Monthly CLI allowance used up in Acme Studio: {{cliAllowanceFree}} of {{cliAllowanceFree}} publishes and pushes. Resets Dec 1, 2026 (UTC). Upgrade: https://rive.app/pricing
@@ -169,7 +171,7 @@ allowance stopped the run.
 Files you already pushed or published keep working. You can still pull, preview,
 check builds with `--verify`, build apps, and export from the Rive Editor. To publish
 or push from the CLI again before the reset, [upgrade the Workspace](https://rive.app/pricing)
-or, on Voyager, use top-up credits.
+or, on Voyager, use Workspace credits.
 
 <Note>
 The monthly allowance is separate from the short-term rate limits on publishing,
