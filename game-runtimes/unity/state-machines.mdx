@@ -2,8 +2,6 @@
 title: "State Machines"
 ---
 
-import LegacyApiNotice from '/snippets/unity/legacy-api-notice.mdx';
-
 import Overview from "/snippets/runtimes/state-machines/overview.mdx"
 import ControllingPlayback from "/snippets/runtimes/state-machines/controlling-playback.mdx"
 
@@ -16,10 +14,10 @@ import ControllingPlayback from "/snippets/runtimes/state-machines/controlling-p
 
 A StateMachine advances (plays) animations in an Artboard.
 
-<Tabs>
-  <Tab title="Components">
-    A **Rive Widget** automatically loads and advances the state machine from [your artboard configuration settings](/game-runtimes/unity/fundamentals#artboards). Here's how you can access the loaded state machine in your scripts:
+A **Rive Widget** automatically loads and advances the state machine from [your artboard configuration settings](/game-runtimes/unity/fundamentals#artboards). Here's how you can access the loaded state machine in your scripts:
 
+<Tabs>
+  <Tab title="Sync API">
     ```csharp
     [SerializeField] private RiveWidget m_riveWidget;
 
@@ -35,10 +33,9 @@ A StateMachine advances (plays) animations in an Artboard.
         // Wait for the Rive Widget to load before accessing the state machine.
         if (m_riveWidget.Status == WidgetStatus.Loaded)
         {
-            StateMachine m_stateMachine = m_riveWidget.StateMachine;
+            StateMachine stateMachine = m_riveWidget.StateMachine;
         }
     }
-
 
     void OnDisable()
     {
@@ -46,28 +43,36 @@ A StateMachine advances (plays) animations in an Artboard.
     }
     ```
   </Tab>
-  <Tab title="Legacy API">
-    <LegacyApiNotice />
-
-    State Machines are instantiated from an Arboard instance:
-
+  <Tab title="Async API">
     ```csharp
-    private StateMachine m_stateMachine;
+    [SerializeField] private RiveWidget m_riveWidget;
 
     ...
 
-    m_stateMachine = m_artboard?.StateMachine(); // default state machine
-    m_stateMachine = m_artboard?.StateMachine(0); // state machine at index
-    m_stateMachine = m_artboard?.StateMachine("Name"); // state machine with name
-    ```
-
-    The state machine is played by calling `advance` and passing in the delta time:
-
-    ```csharp
-    private void Update()
+    void OnEnable()
     {
-        m_stateMachine?.Advance(Time.deltaTime);
+        m_riveWidget.OnWidgetStatusChanged += OnWidgetStatusChanged;
+    }
+
+    private void OnWidgetStatusChanged()
+    {
+        // Wait for the Rive Widget to load before accessing the state machine.
+        if (m_riveWidget.Status == WidgetStatus.Loaded)
+        {
+            StateMachineHandle stateMachine = m_riveWidget.StateMachineHandle;
+        }
+    }
+
+    void OnDisable()
+    {
+        m_riveWidget.OnWidgetStatusChanged -= OnWidgetStatusChanged;
     }
     ```
+
+    The widget owns this handle and frees it when it unloads, so you don't need to dispose it.
   </Tab>
 </Tabs>
+
+<Note>
+  Use [Data Binding](/game-runtimes/unity/data-binding) to control a state machine from your scripts.
+</Note>

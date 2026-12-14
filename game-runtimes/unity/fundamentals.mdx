@@ -2,109 +2,328 @@
 title: "Fundamentals"
 ---
 
-import LegacyApiNotice from '/snippets/unity/legacy-api-notice.mdx';
-
 ## Adding Rive assets
 
-To add a `.riv` file to a Unity project, simply drag it into the Project Window. Once dropped, a **Rive Asset** will be automatically created.
+To add a `.riv` file to a Unity project, drag it into the Project Window. Once dropped, a **Rive Asset** will be automatically created.
 
 Now you can display the Rive Asset within a **Rive Panel** and **Rive Widget**.
 
-## File
+## Sync and async APIs
 
-A `Rive.File` contains Artboards, StateMachines, and Animations.
+Rive can do its work, like advancing state machines and data binding, on the main thread or on its own thread. Each **Rive Panel** picks one with its **Threading Mode** setting, and that decides which API the panel's widgets give you.
+
+| | Main Thread (default) | Background Thread |
+| --- | --- | --- |
+| API | Sync: `File`, `Artboard`, `StateMachine`, `ViewModelInstance` | Async: `FileHandle`, `ArtboardHandle`, `StateMachineHandle`, `ViewModelInstanceHandle` |
+| Setting a value | Applies straight away | Queued, applies before the next advance |
+| Reading a value | Returns straight away | Returns a `Future` that finishes on the main thread, usually on the next frame |
+| Waiting | The frame waits for Rive's work | The frame never waits for Rive's work |
+
+Code examples in these docs have a tab for each API.
 
 <Note>
-  If you're working with the Rive Panel and Rive Widgets components, the Rive Widget will automatically handle loading the underlying Rive File from the assigned Asset.\
-  You only need to use this class directly if you want control of the lifecycle of the Rive File, or if you need to load the file from an external source like a CDN.
+  A widget picks its API when it loads, so set the panel's **Threading Mode** before its widgets load. Changing it while the panel has loaded widgets is refused with a warning.
 </Note>
 
-The `Rive.File` class also provides several methods to load Rive content into Unity:
+New panels, whether created from the **GameObject** menu, by dropping in a `.riv` file, or with **Add Component**, use the **New Panel Threading Mode** in **Project Settings → Rive**. Panels that already exist keep their own setting.
+
+### Choosing a threading mode
+
+**Main Thread** is the simplest to work with, since values are read and written straight away. The frame waits for Rive's work, which is fine for most scenes.
+
+**Background Thread** runs Rive's work on its own thread, so the frame never waits for it. Prefer it when Rive's work shows up in your frame time, for example with complex files or many widgets. With it:
+
+- **Subscribe to values instead of reading them every frame.** Reads come back on a later frame. Subscribing gives you each change as it happens, without a read. See [Observability](/game-runtimes/unity/data-binding#observability).
+- **Use Opaque hit testing for pointer input.** Translucent widgets still hit test synchronously, so Unity can resolve raycasts straight away.
+
+### Handles
+
+The async API is built on handles. Methods like `GetViewModelInstance` or `GetNumberProperty` return a handle straight away, before Rive has found the thing it refers to. You can use it right away. Anything you do with a handle is queued, and runs in the order you called it.
+
+```csharp
+// In a Background Thread panel, after the widget has loaded
+ViewModelInstanceHandle viewModelInstance = riveWidget.StateMachineHandle.GetViewModelInstance();
+
+// Queued, so it applies before the next advance
+viewModelInstance.GetNumberProperty("health").SetValue(80);
+```
+
+A handle that refers to something that doesn't exist, like a property path with a typo, is reported once to the widget's `OnError` event and the console. Later calls on that handle are skipped.
+
+Handles you get yourself, like the one from `GetViewModelInstance`, are freed by the garbage collector once nothing references them, like other C# objects. To control when Rive's memory is released, call `Dispose()` on a handle when you're done with it, which frees it straight away. A view model instance handle with active subscriptions isn't collected, so dispose the subscriptions or the handle when you no longer need them.
+
+Handles the widget owns, like `riveWidget.StateMachineHandle`, are freed by the widget when it unloads.
+
+### Futures
+
+Async methods that return something, like `GetValueAsync`, give you a `Future<T>`. Ones that only finish, like a widget's `LoadAsync`, give you a `Future`. A Future always finishes on the main thread, at the same point in the frame, so the code that handles it can use any Unity API.
+
+#### Waiting for a Future
+
+`await` it in an `async` method:
+
+```csharp
+private async void LogHealth(ViewModelInstanceHandle viewModelInstance)
+{
+    float health = await viewModelInstance.GetNumberProperty("health").GetValueAsync();
+    Debug.Log($"Health: {health}");
+}
+```
+
+`yield return` it in a coroutine, then check its `Status` and read its `Result`:
+
+```csharp
+private IEnumerator LogHealthRoutine(ViewModelInstanceHandle viewModelInstance)
+{
+    Future<float> health = viewModelInstance.GetNumberProperty("health").GetValueAsync();
+    yield return health;
+
+    if (health.Status == FutureStatus.Succeeded)
+    {
+        Debug.Log($"Health: {health.Result}");
+    }
+}
+```
+
+Or add a callback to its `Completed` event. It runs straight away if the Future has already finished.
+
+```csharp
+viewModelInstance.GetNumberProperty("health").GetValueAsync().Completed += health =>
+{
+    if (health.Status == FutureStatus.Succeeded)
+    {
+        Debug.Log($"Health: {health.Result}");
+    }
+};
+```
+
+You can also check `IsDone`, `Status`, `Result`, and `Exception` yourself, for example from `Update`.
+
+#### Handling failures
+
+A Future fails with a `RiveException` when Rive can't do what you asked, like reading a property path that doesn't exist. Its `Code` says why, for example `RiveErrorCode.PropertyNotFound`. Awaiting a failed Future throws its exception:
+
+```csharp
+private async void LogHealth(ViewModelInstanceHandle viewModelInstance)
+{
+    try
+    {
+        float health = await viewModelInstance.GetNumberProperty("health").GetValueAsync();
+        Debug.Log($"Health: {health}");
+    }
+    catch (RiveException e) when (e.Code == RiveErrorCode.PropertyNotFound)
+    {
+        Debug.LogWarning("The view model has no health property.");
+    }
+}
+```
+
+A Future is canceled when what it was waiting for goes away first, like a widget load that a newer load replaces, or a widget that's destroyed while loading. Awaiting a canceled Future throws an `OperationCanceledException`, and its `Status` is `FutureStatus.Canceled`.
+
+#### Awaiting more than once
+
+Await each Future once. Reads from `GetValueAsync` reuse their Future once it's been awaited, so reading a value doesn't allocate, and using that Future again throws. To keep a Future, await it more than once, or wait for several together, call `AsTask()` and use the `Task` instead:
+
+```csharp
+Task<float> health = viewModelInstance.GetNumberProperty("health").GetValueAsync().AsTask();
+Task<float> shield = viewModelInstance.GetNumberProperty("shield").GetValueAsync().AsTask();
+await Task.WhenAll(health, shield);
+Debug.Log($"Health: {health.Result}, Shield: {shield.Result}");
+```
+
+#### Waiting for a handle
+
+You don't need to wait for a handle before using it, but you can. `ResolveAsync()` on a handle finishes once Rive has found what it refers to, and fails with a `RiveException` if it found nothing. This is useful for checking a path up front:
+
+```csharp
+try
+{
+    await viewModelInstance.GetNumberProperty("health").ResolveAsync();
+}
+catch (RiveException e)
+{
+    Debug.LogWarning($"Couldn't find health: {e.Message}");
+}
+```
+
+<Warning>
+  `WaitForCompletion()` blocks until a Future finishes, so the frame waits for Rive's work, which a **Background Thread** panel is there to avoid. Prefer awaiting, and keep `WaitForCompletion()` for tests and editor tooling.
+</Warning>
+
+<Tip>
+  For values you read every frame, subscribe to changes instead of awaiting a read each time. See [Observability](/game-runtimes/unity/data-binding#observability).
+</Tip>
+
+On WebGL builds without multithreading, there's no separate thread for Rive. The async API is the same, and its Futures are already finished when they're returned.
+
+## File
+
+A Rive file contains Artboards, State Machines, and Animations.
 
 <Note>
-  If the file is already in memory, a cached version will be returned to improve performance and avoid redundant loading.
+  If you're working with the Rive Panel and Rive Widget components, the Rive Widget will automatically handle loading the underlying Rive File from the assigned Asset.\
+  You only need to load a file yourself if you want control of its lifecycle, or if you need to load it from an external source like a CDN.
+</Note>
+
+<Note>
+  Loading the same Rive Asset again reuses the file that's already in memory, to improve performance and avoid redundant loading.
 </Note>
 
 #### 1. From a Rive asset (.riv file)
 
-You can load a `Rive.File` from an imported `.riv` asset in the inspector:
+You can load a file from an imported `.riv` asset in the inspector:
 
-```csharp
-public Rive.Asset asset; // pass in .riv asset in the inspector
-private Rive.File m_file;
+<Tabs>
+  <Tab title="Sync API">
+    ```csharp
+    public Rive.Asset asset; // pass in .riv asset in the inspector
+    private Rive.File m_file;
 
-...
+    ...
 
-private void Start()
-{
-    if (asset != null)
+    private void Start()
     {
-        m_file = Rive.File.Load(asset);
+        if (asset != null)
+        {
+            m_file = Rive.File.Load(asset);
+        }
     }
-}
-```
+    ```
+  </Tab>
+  <Tab title="Async API">
+    ```csharp
+    public Rive.Asset asset; // pass in .riv asset in the inspector
+    private FileHandle m_file;
+
+    ...
+
+    private async void Start()
+    {
+        if (asset != null)
+        {
+            m_file = await FileHandle.LoadAsync(asset);
+        }
+    }
+    ```
+  </Tab>
+</Tabs>
 
 #### 2. From a Unity TextAsset
 
-You can load a `Rive.File` from a Unity `TextAsset`. This is useful if you have the bytes bundled as a `TextAsset` in the Unity project.
+You can load a file from a Unity `TextAsset`. This is useful if you have the bytes bundled as a `TextAsset` in the Unity project.
 
-```csharp
-public TextAsset riveTextAsset; // assign in the inspector
-private Rive.File m_file;
+<Tabs>
+  <Tab title="Sync API">
+    ```csharp
+    public TextAsset riveTextAsset; // assign in the inspector
+    private Rive.File m_file;
 
-...
+    ...
 
-private void Start()
-{
-    if (riveTextAsset != null)
+    private void Start()
     {
-        m_file = Rive.File.Load(riveTextAsset);
+        if (riveTextAsset != null)
+        {
+            m_file = Rive.File.Load(riveTextAsset);
+        }
     }
-}
-```
+    ```
+  </Tab>
+  <Tab title="Async API">
+    ```csharp
+    public TextAsset riveTextAsset; // assign in the inspector
+    private FileHandle m_file;
+
+    ...
+
+    private async void Start()
+    {
+        if (riveTextAsset != null)
+        {
+            m_file = await FileHandle.LoadAsync(riveTextAsset.bytes);
+        }
+    }
+    ```
+  </Tab>
+</Tabs>
 
 #### 3. From a byte array
 
-If you have the raw bytes of a `.riv` file, you can load it directly from a byte array. This method provides flexibility if you're loading the file data from a custom source or dynamically (e.g. from a CDN-stored file):
+If you have the raw bytes of a `.riv` file, you can load it directly from a byte array. This is useful if you're loading the file data from a custom source or dynamically (e.g. from a CDN-stored file):
+
+<Tabs>
+  <Tab title="Sync API">
+    The second argument is a unique id for the file. Loading the same id again returns the cached file.
+
+    ```csharp
+    private byte[] riveFileBytes; // Your byte array, loaded from remote storage, for example.
+    private Rive.File m_file;
+
+    ...
+
+    private void Start()
+    {
+        if (riveFileBytes != null)
+        {
+            m_file = Rive.File.Load(riveFileBytes, 1001);
+        }
+    }
+    ```
+  </Tab>
+  <Tab title="Async API">
+    ```csharp
+    private byte[] riveFileBytes; // Your byte array, loaded from remote storage, for example.
+    private FileHandle m_file;
+
+    ...
+
+    private async void Start()
+    {
+        if (riveFileBytes != null)
+        {
+            m_file = await FileHandle.LoadAsync(riveFileBytes);
+        }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+#### Displaying a loaded file
+
+Pass the loaded file to a **Rive Widget**. Either kind of file works in either kind of panel.
 
 ```csharp
-private byte[] riveFileBytes; // Your byte array, loaded from remote storage, for example.
-private Rive.File m_file;
+riveWidget.Load(m_file);
 
-...
-
-private void Start()
-{
-    if (riveFileBytes != null)
-    {
-        m_file = Rive.File.Load(riveFileBytes, "myRiveFileName");
-
-    }
-}
+// Or with a specific artboard and state machine
+riveWidget.Load(m_file, "Artboard 1", "State Machine 1");
 ```
+
+<Warning>
+  A widget doesn't own a file you pass to it. Call `Dispose()` on the file when you no longer need it.
+</Warning>
 
 ## Artboards
 
 [Artboards](/editor/fundamentals/artboards) contain [State Machines](/editor/state-machine/state-machine) and Animations.
 
+Using a **Rive Widget** component, you can select from a list of available artboards within a given **Rive File**.
+
+![Artboard Name dropdown on the Rive Widget component listing the Truck and Jeep artboards](/images/game-runtimes/unity/unity-rive-widget-artboard-dropdown.webp)
+
+Once the widget has loaded, you can access its artboard in your scripts:
+
 <Tabs>
-  <Tab title="Components">
-    Using a **Rive Widget** component, you can select from a list of available artboards within a given **Rive File**.
-
-    ![Artboard Name dropdown on the Rive Widget component listing the Truck and Jeep artboards](/images/game-runtimes/unity/unity-rive-widget-artboard-dropdown.webp)
+  <Tab title="Sync API">
+    ```csharp
+    Artboard artboard = riveWidget.Artboard;
+    ```
   </Tab>
-  <Tab title="Legacy API">
-    <LegacyApiNotice />
+  <Tab title="Async API">
+    ```csharp
+    ArtboardHandle artboard = riveWidget.ArtboardHandle;
 
-    Artboards are instantiated from a `Rive.File` instance:
-
-    ```java
-    private Artboard m_artboard;
-
-    ...
-
-    m_artboard = m_file.Artboard(0); // by index
-    m_artboard = m_file.Artboard("Arboard 1"); // by name
+    IReadOnlyList<string> stateMachineNames = await artboard.GetStateMachineNamesAsync();
     ```
   </Tab>
 </Tabs>
@@ -113,141 +332,18 @@ private void Start()
 
 For more information, see [State Machines](/game-runtimes/unity/state-machines).
 
-<Tabs>
-  <Tab title="Components">
-    Using a **Rive Widget** component, you can select from a list of available state machines within a given Artboard.
+Using a **Rive Widget** component, you can select from a list of available state machines within a given Artboard.
 
-    ![State Machine Name dropdown on the Rive Widget component in the Unity Inspector](/images/game-runtimes/unity/unity-rive-widget-state-machine-dropdown.webp)
-  </Tab>
-  <Tab title="Legacy API">
-    <LegacyApiNotice />
-
-    State Machines are instantiated from an Artboard instance:
-
-    ```csharp
-    private StateMachine m_stateMachine;
-
-    ...
-
-    m_stateMachine = m_artboard?.StateMachine(); // default state machine
-    m_stateMachine = m_artboard?.StateMachine(0); // state machine at index
-    m_stateMachine = m_artboard?.StateMachine("Name"); // state machine with name
-    ```
-
-    They also control advancing (playing) an animation:
-
-    ```csharp
-    private void Update()
-    {
-        m_stateMachine?.Advance(Time.deltaTime);
-    }
-    ```
-  </Tab>
-</Tabs>
+![State Machine Name dropdown on the Rive Widget component in the Unity Inspector](/images/game-runtimes/unity/unity-rive-widget-state-machine-dropdown.webp)
 
 ## Rendering
 
 In Unity, Rive renders to a [RenderTexture](https://docs.unity3d.com/ScriptReference/RenderTexture.html) that you can display in your Scene by attaching to a [Material](https://docs.unity3d.com/ScriptReference/Material.html) or anywhere else you would use a Render Texture within your project.
 
-<Tabs>
-  <Tab title="Components">
-    The **Rive Panel** automatically renders its **Rive Widgets** to a Render Texture.
+The **Rive Panel** automatically renders its **Rive Widgets** to a Render Texture.
 
-    Using the **Rive Canvas Renderer**, you can display a **Rive Panel** within a uGUI Canvas.
+Using the **Rive Canvas Renderer**, you can display a **Rive Panel** within a uGUI Canvas.
 
-    To display a **Rive Panel** on a GameObject's mesh, use the **Rive Texture Renderer.**
-  </Tab>
-  <Tab title="Legacy API">
-    <LegacyApiNotice />
+To display a **Rive Panel** on a GameObject's mesh, use the **Rive Texture Renderer.**
 
-    Layout and draw commands are managed through the `Rive.Renderer`.
-
-    For a more complex example drawing a texture directly to a camera, see the **getting-started** project in the [examples repository](https://github.com/rive-app/rive-unity-examples).
-
-    The following is a basic example script behaviour to render a given Rive asset to the provided `renderTexture`. The animation is played by calling `.Advance()` on the State Machine.
-
-    See [State Machines](/game-runtimes/unity/state-machines) for more general information on playing state machines at runtime.
-
-    ```csharp
-    using System.Collections;
-    using UnityEngine;
-    using UnityEngine.Rendering;
-    using UnityEditor;
-    using Rive;
-
-    using LoadAction = UnityEngine.Rendering.RenderBufferLoadAction;
-    using StoreAction = UnityEngine.Rendering.RenderBufferStoreAction;
-
-    public class RiveTexture : MonoBehaviour
-    {
-        public Rive.Asset asset;
-        public RenderTexture renderTexture;
-        public Fit fit = Fit.contain;
-        public Alignment alignment = Alignment.Center;
-
-        private Rive.RenderQueue m_renderQueue;
-        private Rive.Renderer m_riveRenderer;
-        private CommandBuffer m_commandBuffer;
-
-        private Rive.File m_file;
-        private Artboard m_artboard;
-        private StateMachine m_stateMachine;
-
-        private Camera m_camera;
-
-        private void Start()
-        {
-            // If on D3d11, this is required
-            renderTexture.enableRandomWrite = true;
-            m_renderQueue = new Rive.RenderQueue(renderTexture);
-            m_riveRenderer = m_renderQueue.Renderer();
-            if (asset != null)
-            {
-                m_file = Rive.File.Load(asset);
-                m_artboard = m_file.Artboard(0);
-                m_stateMachine = m_artboard?.StateMachine();
-            }
-
-            if (m_artboard != null && renderTexture != null)
-            {
-                m_riveRenderer.Align(fit, alignment, m_artboard);
-                m_riveRenderer.Draw(m_artboard);
-
-                m_commandBuffer = m_riveRenderer.ToCommandBuffer();
-                m_commandBuffer.SetRenderTarget(renderTexture);
-                m_commandBuffer.ClearRenderTarget(true, true, UnityEngine.Color.clear, 0.0f);
-                m_riveRenderer.AddToCommandBuffer(m_commandBuffer);
-                m_camera = Camera.main;
-                if (m_camera != null)
-                {
-                    Camera.main.AddCommandBuffer(CameraEvent.AfterEverything, m_commandBuffer);
-                }
-            }
-        }
-
-        private void Update()
-        {
-            if (m_stateMachine != null)
-            {
-                m_stateMachine.Advance(Time.deltaTime);
-            }
-        }
-
-        private void OnDisable()
-        {
-            if (m_camera != null && m_commandBuffer != null)
-            {
-                m_camera.RemoveCommandBuffer(CameraEvent.AfterEverything, m_commandBuffer);
-            }
-        }
-    }
-    ```
-
-    1. Create a Unity [RenderTexture](https://docs.unity.cn/ru/2020.1/Manual/class-RenderTexture.html) and [Material](https://docs.unity3d.com/2019.3/Documentation/Manual/Materials.html) in Assets
-    2. Assign the **RenderTexture** to the **Material**
-    3. Drag this behaviour to a **GameObject** and attach the material
-    4. Link the .riv asset and **RenderTexture** on the **RiveTexture** (custom script) behaviour
-
-    ![RiveTexture script in the Unity Inspector with a Rive asset and RenderTexture assigned](/images/game-runtimes/unity/unity-rive-texture-script-inspector.webp)
-  </Tab>
-</Tabs>
+See [Components](/game-runtimes/unity/components) for more details.
