@@ -1,0 +1,48 @@
+---
+title: "Setting up your file for Realm"
+sidebarTitle: "File Setup"
+description: "How to set up your Rive file for Realm."
+---
+
+Before you publish to Realm, set up your Rive file so it meets the requirements and works well for players.
+
+## Realm requirements
+
+- **Scripts:** use [AnimaScript](https://rive.app/rasc/docs/introduction.html). Realm doesn't accept files that contain Luau scripts.
+- **File size:** keep your `.riv` file as small as possible. Realm has a hard limit of 100 MB.
+- **Artboard:** Realm plays your file's [default Artboard](/editor/fundamentals/artboards#default-artboard-%26-state-machine), so make that the one you want players to see.
+
+## Handling keyboard input
+
+Realm passes key presses to your file but doesn't give any key a meaning. Handle keys in your file with [Keyboard listeners](/editor/state-machine/listeners#keyboard) or a script's [keyboard events](/scripting/api-reference/artboards/keyboard-event).
+
+<Note>
+Properties that rive.to pages set from the keyboard, such as `moveX` and `jumpCount`, don't do anything in Realm. If your file relies on them, replace them with your own key handling.
+</Note>
+
+## Accepting typing in text fields
+
+On phones and tablets, Realm keeps the on-screen keyboard closed while someone plays, so it never covers your file. If your file has a text field people type into, tell Realm when it needs the keyboard:
+
+<Steps>
+  <Step>
+    Add a boolean property named `wantsTextInput` to your default Artboard's View Model. Leave it `false` by default.
+  </Step>
+  <Step>
+    On the text field, add a **focus** listener that sets `wantsTextInput` to `true`, and a **blur** listener that sets it to `false`.
+  </Step>
+</Steps>
+
+While `wantsTextInput` is `true`, Realm sends typing to your file, and phones and tablets open the keyboard.
+
+<Warning>
+Without `wantsTextInput`, your file still receives key presses such as the arrow keys, but nobody can type into its text fields, on any device.
+</Warning>
+
+<Tip>
+Only set `wantsTextInput` for a field people can edit. For a read-only field, the keyboard would open and type nothing.
+</Tip>
+
+## Making network requests
+
+If your scripts request data from the internet, they can only reach the sites you list when you submit your file. See [Publishing to Realm](/realm/publishing).
