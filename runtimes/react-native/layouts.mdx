@@ -90,21 +90,10 @@ import ResponsiveLayouts from "/snippets/runtimes/layouts/responsive-layouts.mdx
         require('path/to/file.riv')
       );
       const [scaleFactor, setScaleFactor] = useState(4.0);
-      const riveRef = useRef<RiveViewRef>(null);
-      const { width, height } = useWindowDimensions();
 
-      useEffect(() => {
-        riveRef.current?.playIfNeeded();
-      }, [width, height]);
-
-      const increaseScale = () => {
-        setScaleFactor((prev) => prev + 0.5);
-        riveRef.current?.playIfNeeded();
-      };
-      const decreaseScale = () => {
+      const increaseScale = () => setScaleFactor((prev) => prev + 0.5);
+      const decreaseScale = () =>
         setScaleFactor((prev) => Math.max(0.5, prev - 0.5));
-        riveRef.current?.playIfNeeded();
-      };
 
       return (
         <View style={styles.container}>
@@ -114,7 +103,6 @@ import ResponsiveLayouts from "/snippets/runtimes/layouts/responsive-layouts.mdx
             <Text style={styles.errorText}>{error?.message}</Text>
           ) : riveFile ? (
             <RiveView
-              hybridRef={{ f: (ref) => (riveRef.current = ref) }}
               file={riveFile}
               fit={Fit.Layout}
               layoutScaleFactor={scaleFactor}
@@ -137,7 +125,7 @@ import ResponsiveLayouts from "/snippets/runtimes/layouts/responsive-layouts.mdx
     }
     ```
 
-    <Note>The call to `playIfNeeded()` ensures that the graphic is visually updated after the change. In the future this will be handled automatically.</Note>
+    <Note>In `0.5.14` and later, the graphic updates on its own after a resize or a `layoutScaleFactor` change. On earlier versions, call [`playIfNeeded()`](/runtimes/react-native/rive-ref-methods) on the view ref after each change so a settled state machine picks it up.</Note>
   </Tab>
   <Tab title="Legacy Runtime">
     **Examples**

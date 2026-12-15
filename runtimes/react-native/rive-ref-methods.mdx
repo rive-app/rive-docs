@@ -23,7 +23,9 @@ description: ""
     </ResponseField>
 
     <ResponseField name="playIfNeeded()" type="() => void">
-      Low overhead function to ensure the Rive graphic is playing. Use after property value updates to ensure the graphic is updated.
+      Resumes playback if the Rive graphic is paused.
+
+      In `0.5.14` and later, you don't need it after a view model write, a resize or a `layoutScaleFactor` change: the graphic updates on its own. On earlier versions, call it after those changes so a settled state machine picks them up.
     </ResponseField>
 
     <ResponseField name="awaitViewReady()" type="() => Promise<boolean>">

@@ -238,12 +238,11 @@ This guide documents how to get started using the Rive React Native runtime. The
 
         Use the view model property hooks to update and listen to property changes.
 
-        ```ts Property hooks focus={11-38, 51-53} expandable
+        ```ts Property hooks focus={10-30, 42-44} expandable
         export default function QuickStart() {
           const { riveFile } = useRiveFile(
             require('path/to/quick_start.riv')
           );
-          const { riveViewRef, setHybridRef } = useRive();
           const { instance: viewModelInstance, isLoading, error } = useViewModelInstance(riveFile, {
             async: true,
             onInit: (vmi) => vmi.numberProperty('health')!.set(20),
@@ -262,27 +261,19 @@ This guide documents how to get started using the Rive React Native runtime. The
             { onTrigger: () => console.log('Game Over Triggered') }
           );
 
-          const handleTakeDamage = () => {
-            setHealth((h) => (h ?? 0) - 7);
-            riveViewRef!.playIfNeeded();
-          };
+          const handleTakeDamage = () => setHealth((h) => (h ?? 0) - 7);
 
-          const handleMaxHealth = () => {
-            setHealth(100);
-            riveViewRef!.playIfNeeded();
-          };
+          const handleMaxHealth = () => setHealth(100);
 
           const handleGameOver = () => {
             setHealth(0);
             gameOverTrigger();
-            riveViewRef!.playIfNeeded();
           };
 
           return (
             <View style={styles.container}>
               {riveFile && viewModelInstance && (
                 <RiveView
-                  hybridRef={setHybridRef}
                   file={riveFile}
                   fit={Fit.Layout}
                   style={styles.rive}
@@ -296,11 +287,9 @@ This guide documents how to get started using the Rive React Native runtime. The
           );
         }
         ```
-        <Warning>
-        We call `playIfNeeded` to force the state machine to play. Under some circumstances, the state machine might be settled if there is no active timeline in the graphic.
-
-        This is a temporary workaround. In the future, this will happen automatically.
-        </Warning>
+        <Note>
+        In `0.5.14` and later, setting a view model property wakes the graphic on its own, even if its state machine has settled. On earlier versions, call [`playIfNeeded()`](/runtimes/react-native/rive-ref-methods) on the view ref after each change so the state machine picks it up.
+        </Note>
 
       Further reading:
 
