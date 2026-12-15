@@ -117,6 +117,8 @@ Follow the steps below for a quick start on integrating Rive into your Apple app
                     let file = try await File(source: .data(data), worker: worker)
                     ```
                 </CodeGroup>
+
+                For large files where you only use some of the artboards, you can decode each artboard the first time it's used instead of while the file loads. See [Deferred File Loading](/runtimes/apple/deferred-file-loading).
             </Step>
             <Step title="Add a View">
                 Once you have created a `File`, you can move onto creating a `Rive` object. This object defines the configuration of a view. The most basic implementation is created with just a file; Rive will handle loading the default artboard and state machine for rendering. Additionally, if the artboard contains a default view model instance, it will be bound to the state machine automatically.
@@ -125,7 +127,7 @@ Follow the steps below for a quick start on integrating Rive into your Apple app
 
                 <CodeGroup>
                     ```swift UIKit
-                    let riveView = RiveUIView({
+                    let riveView = RiveUIView(rive: {
                         let worker = try await Worker(
                             configuration: .init(enableGPUCanvas: true)
                         )
@@ -138,7 +140,7 @@ Follow the steps below for a quick start on integrating Rive into your Apple app
                     ```swift SwiftUI
                     var body: some View {
                         // After having created a `Rive` object, you can initialize your view.
-                        RiveUIViewRepresentable(rive)
+                        RiveUIViewRepresentable(rive: rive)
                     }
                     ```
                     ```swift SwiftUI (Async)
@@ -311,7 +313,7 @@ Follow the steps below for a quick start on integrating Rive into your Apple app
             ```swift SwiftUI
             @State var isPaused = false
             var body: some View {
-                RiveUIViewRepresentable(rive)
+                RiveUIViewRepresentable(rive: rive)
                 .paused(isPaused)
             }
             ```
@@ -356,7 +358,7 @@ Follow the steps below for a quick start on integrating Rive into your Apple app
 
             ```swift SwiftUI
             var body: some View {
-                RiveUIViewRepresentable(rive)
+                RiveUIViewRepresentable(rive: rive)
                 .frameRate(.fps(30))
                 // or
                 .frameRate(.range(minimum: 30, maximum: 60))
@@ -397,6 +399,10 @@ Follow the steps below for a quick start on integrating Rive into your Apple app
 Rive views can expose [semantics defined in the editor](/editor/accessibility/semantics) to VoiceOver. Semantics are available in the {{runtimeCurrentNameApple}} only.
 
 See [Semantics](/runtimes/apple/semantics) for the available modes and more detail.
+
+## Native focus
+
+With the Swift Concurrency API, graphics with authored focus nodes can participate in [native focus navigation](/runtimes/apple/focus#native-focus). To send hardware-keyboard input to a graphic without the user first tabbing into it, see [Requesting keyboard input](/runtimes/apple/focus#requesting-keyboard-input).
 
 ## Threading
 
@@ -468,7 +474,7 @@ git clone https://github.com/rive-app/rive-ios
 
 Open the `Example-iOS` app in Xcode and be sure to select the `Preview (iOS)` or `Preview (macOS)` [scheme](https://developer.apple.com/documentation/xcode/customizing-the-build-schemes-for-a-project). The other schemes are for development purposes and require additional configuration, see[ ](https://github.com/rive-app/rive-ios/blob/main/CONTRIBUTING.md)[CONTRIBUTING.MD](https://github.com/rive-app/rive-ios/blob/main/CONTRIBUTING.md).
 
-![Image](/images/runtimes/apple/f4e4f632-f24d-47ed-b19c-0c961da458e8.webp)
+![Xcode scheme menu with the Preview (iOS) scheme selected](/images/runtimes/apple/xcode-preview-scheme-selection.webp)
 
 ## Resources
 

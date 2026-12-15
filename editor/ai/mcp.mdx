@@ -18,6 +18,7 @@ You can connect the Rive Editor to AI tools through MCP (Model Context Protocol)
 - **Create and manage Rive files** — add, rename, resize, arrange, and focus artboards.
 - **Inspect and edit the scene** — query hierarchies, select objects, update properties, rename, duplicate, reorder, reparent, or delete elements.
 - **Build designs** — create shapes, paths, layouts, component instances, component lists, and asset-based elements.
+- **Rig with bones** — create root bones and bone chains, by length and rotation or by head and tail points, then bind and weight them.
 - **Create animation and interaction** — edit linear animations, state machines, states, transitions, conditions, keyframes, and interpolation.
 - **Work with data binding** — create view models, properties, instances, bindings, and custom property groups.
 - **Edit scripts and shaders** — manage Luau scripts and WGSL shaders, update source code, run diagnostics, recompile, test, search code, and read console output.
@@ -25,6 +26,8 @@ You can connect the Rive Editor to AI tools through MCP (Model Context Protocol)
 <Info>
    This list of features will evolve over time as more tools are added.
 </Info>
+
+Edits that would make runtimes refuse or crash on the file, like two colors on one fill or a gradient outside a fill or stroke, are refused and undone. Colors are read the same way as the hex field: `#fff` is white, and names like `red` are refused.
 
 ## Installation
 
@@ -66,13 +69,13 @@ You can connect the Rive Editor to AI tools through MCP (Model Context Protocol)
     ![Cursor verified](/images/editor/cursor-mcp-connection.png)
 
     <Note>
-      For the Rive server to be available, you must have the Rive Early Access app opened.
+      For the Rive server to be available, you must have the Rive desktop app open.
     </Note>
   </Step>
 
 </Steps>
 
-Additional information on setting up MCP can be found [here](https://docs.cursor.com/context/model-context-protocol).
+Additional information on setting up MCP can be found [here](https://cursor.com/docs/mcp).
 
 ### Using Claude in Terminal
 
@@ -101,21 +104,18 @@ Additional information on setting up MCP can be found [here](https://docs.cursor
 
 ## What can it do?
 
-Once Cursor is installed and everything is set up correctly, it's time to start prompting the AI.
+Once your AI tool is connected, it's time to start prompting the AI.
 
 <Steps>
   <Step title="Open your Rive file">
     Have a Rive File open and an Artboard created.
   </Step>
   <Step title="Enter your prompt">
-    Type your prompt into the chat UI and hit enter. The AI will take a moment to process the request.
+    Type your prompt into the chat UI and hit enter. The AI will take a moment to process the request, and its changes appear in the open Rive file.
 
     Example prompt:
     ```
     Create a State Machine about birds with 20 states and 2 layers
     ```
-  </Step>
-  <Step title="Complete the interaction">
-    Once the request has been processed, type **End Prompt** to allow the AI to make changes to the Rive file.
   </Step>
 </Steps>

@@ -23,16 +23,19 @@
     "monthlyCreditsEnterprise": "$40",
     "pricingCadetMonthly": "$17",
     "pricingCadetYearly": "$108",
-    "pricingVoyagerMonthly": "$39",
-    "pricingVoyagerYearly": "$304",
+    "pricingVoyagerMonthly": "$49",
+    "pricingVoyagerYearly": "$384",
     "pricingEnterpriseYearly": "$1,440",
+    "cliAllowanceFree": "50",
+    "cliAllowanceCadet": "500",
+    "cliAllowanceVoyager": "5,000",
     "versionWeb": "2.40.1",
     "versionReact": "4.33.0",
     "versionApple": "6.24.0",
-    "versionAndroid": "11.9.2",
-    "versionReactNative": "0.4.20",
+    "versionAndroid": "11.17.0",
+    "versionReactNative": "0.5.5",
     "versionFlutter": "0.14.11",
-    "versionDevFlutter": "0.15.0-dev.2",
+    "versionDevFlutter": "0.15.0-dev.5",
     "versionUnity": "0.4.5",
     "versionUnreal": "0.4.25",
     "supportForm": "https://forms.rive.app/support?utm_medium=support_page",
@@ -74,20 +77,12 @@
                   "editor/interface-overview/file-browser",
                   "editor/interface-overview/stage",
                   "editor/interface-overview/toolbar",
+                  "editor/fundamentals/design-vs-animate-mode",
                   "editor/interface-overview/sidebar",
                   "editor/interface-overview/inspector",
-                  "editor/interface-overview/debug-panel"
-                ]
-              },
-              {
-                "group": "Workflows",
-                "pages": [
+                  "editor/interface-overview/debug-panel",
                   "editor/interface-overview/selection-and-navigation",
-                  "editor/keyboard-shortcuts",
-                  "editor/workflows/dependency-graph",
-                  "editor/tagging",
-                  "editor/fundamentals/revision-history",
-                  "getting-started/best-practices"
+                  "editor/keyboard-shortcuts"
                 ]
               }
             ]
@@ -100,20 +95,35 @@
                 "pages": [
                   "editor/fundamentals/artboards",
                   "editor/fundamentals/components",
+                  "editor/fundamentals/bitmap-cache",
+                  {
+                    "group": "Hierarchy",
+                    "pages": [
+                      "editor/interface-overview/hierarchy",
+                      "editor/fundamentals/groups",
+                      "editor/manipulating-shapes/solos",
+                      "editor/fundamentals/origin",
+                      "editor/animate-mode/animating-draw-order",
+                      "editor/tagging"
+                    ]
+                  },
                   {
                     "group": "Drawing",
                     "pages": [
                       "editor/fundamentals/shapes-and-paths-overview",
+                      "editor/fundamentals/fill-and-stroke",
+                      "editor/fundamentals/color-and-gradients",
                       "editor/fundamentals/procedural-shapes",
                       "editor/design/shape-builder",
                       "editor/fundamentals/pen-tool-overview",
-                      "editor/design/freehand-drawing",
-                      "editor/fundamentals/fill-and-stroke",
                       "editor/fundamentals/edit-vertices",
-                      "editor/design/bucket-tool",
+                      "editor/design/freehand-drawing",
                       "editor/design/shape-bend-tool",
+                      "editor/fundamentals/vector-feathering",
                       "editor/manipulating-shapes/trim-path",
-                      "editor/manipulating-shapes/clipping"
+                      "editor/manipulating-shapes/effect-groups",
+                      "editor/manipulating-shapes/clipping",
+                      "editor/manipulating-shapes/masks"
                     ]
                   },
                   "editor/fundamentals/align-and-distribute",
@@ -123,18 +133,8 @@
                       "editor/text/text-overview",
                       "editor/text/text-runs",
                       "editor/text/text-styles",
-                      "editor/text/text-modifiers"
-                    ]
-                  },
-                  {
-                    "group": "Hierarchical Relationships",
-                    "pages": [
-                      "editor/interface-overview/hierarchy",
-                      "editor/fundamentals/groups",
-                      "editor/manipulating-shapes/solos",
-                      "editor/fundamentals/transform-spaces",
-                      "editor/fundamentals/freeze-and-origin",
-                      "editor/animate-mode/animating-draw-order"
+                      "editor/text/text-modifiers",
+                      "editor/text/text-input"
                     ]
                   },
                   {
@@ -142,8 +142,11 @@
                     "pages": [
                       "editor/layouts/layouts-overview",
                       "editor/layouts/layout-tools",
-                      "editor/layouts/layout-parameters",
+                      "editor/layouts/sizing-and-positioning",
+                      "editor/layouts/arranging-children",
+                      "editor/layouts/grid-and-stack",
                       "editor/layouts/component-sizing",
+                      "editor/layouts/scrolling",
                       "editor/layouts/layout-animation",
                       "editor/layouts/n-slicing"
                     ]
@@ -168,72 +171,10 @@
                   "editor/animate-mode/animate-mode-overview",
                   "editor/animate-mode/timeline",
                   "editor/animate-mode/keys",
-                  "editor/animate-mode/interpolation-easing"
-                ]
-              },
-              {
-                "group": "Interaction",
-                "pages": [
-                  {
-                    "group": "State Machines",
-                    "pages": [
-                      "editor/state-machine/state-machine",
-                      "editor/state-machine/states",
-                      "editor/state-machine/transitions",
-                      "editor/state-machine/layers"
-                    ]
-                  },
-                  "editor/state-machine/listeners",
-                  {
-                    "group": "Events",
-                    "pages": [
-                      "editor/events/overview",
-                      "editor/events/open-url-events",
-                      "editor/events/audio-events"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Data",
-                "pages": [
-                  "editor/data-binding/overview",
-                  "editor/data-binding/view-models",
-                  "editor/data-binding/property-types",
-                  "editor/data-binding/binding-data",
-                  "editor/data-binding/controlling-data",
-                  {
-                    "group": "Advanced Data Binding",
-                    "pages": [
-                      "editor/data-binding/enums",
-                      "editor/data-binding/lists",
-                      "editor/data-binding/converters",
-                      "editor/data-binding/stateful-components",
-                      "editor/data-binding/property-groups",
-                      "editor/data-binding/migration-guide"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Publishing",
-                "pages": [
-                  "editor/exporting/exporting-for-runtime",
-                  "editor/embed-urls/overview",
-                  "editor/exporting/exporting-for-video-and-static-design",
-                  "editor/exporting/exporting-for-backup"
-                ]
-              }
-            ]
-          },
-          {
-            "group": "Advanced Topics",
-            "pages": [
-              {
-                "group": "AI",
-                "pages": [
-                  "editor/ai-agent/ai-agent",
-                  "editor/ai/mcp"
+                  "editor/animate-mode/motion-paths",
+                  "editor/animate-mode/interpolation-easing",
+                  "editor/animate-mode/graph-editor",
+                  "editor/animate-mode/speed-graph"
                 ]
               },
               {
@@ -260,33 +201,83 @@
                 ]
               },
               {
+                "group": "Interaction",
+                "pages": [
+                  {
+                    "group": "State Machines",
+                    "pages": [
+                      "editor/state-machine/state-machine",
+                      "editor/state-machine/states",
+                      "editor/state-machine/transitions"
+                    ]
+                  },
+                  "editor/state-machine/listeners",
+                  "editor/state-machine/actions",
+                  {
+                    "group": "Events",
+                    "pages": [
+                      "editor/events/overview",
+                      "editor/events/open-url-events",
+                      "editor/events/audio-events"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Data",
+                "pages": [
+                  "editor/data-binding/overview",
+                  "editor/data-binding/view-models",
+                  "editor/data-binding/property-types",
+                  "editor/data-binding/binding-data",
+                  "editor/data-binding/controlling-data",
+                  {
+                    "group": "Advanced Data Binding",
+                    "pages": [
+                      "editor/data-binding/enums",
+                      "editor/data-binding/lists",
+                      "editor/data-binding/converters",
+                      "editor/data-binding/string-template",
+                      "editor/data-binding/stateful-components",
+                      "editor/data-binding/property-groups",
+                      "editor/data-binding/migration-guide"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Publishing",
+                "pages": [
+                  "editor/exporting/exporting-for-runtime",
+                  "editor/embed-urls/overview",
+                  "editor/exporting/exporting-for-video-and-static-design",
+                  "editor/exporting/exporting-for-backup"
+                ]
+              },
+              {
                 "group": "Accessibility",
                 "pages": [
                   "editor/accessibility/semantics",
+                  "editor/accessibility/focus",
                   "editor/accessibility/reduced-motion"
                 ]
               },
               {
-                "group": "Admin & Workspaces",
+                "group": "AI",
                 "pages": [
-                  {
-                    "group": "Workspaces",
-                    "pages": [
-                      "account-admin/workspaces/workspaces-overview",
-                      "account-admin/workspaces/managing-workspaces",
-                      "account-admin/workspaces/managing-workspace-members"
-                    ]
-                  },
-                  "account-admin/bring-your-own-bucket"
-                ]
-              },
-              {
-                "group": "Legacy Features",
-                "pages": [
-                  "editor/state-machine/inputs",
-                  "editor/events/general-events"
+                  "editor/ai/agent-vs-cli",
+                  "editor/ai-agent/ai-agent",
+                  "editor/ai/mcp"
                 ]
               }
+            ]
+          },
+          {
+            "group": "Workflows",
+            "pages": [
+              "getting-started/best-practices",
+              "editor/workflows/dependency-graph",
+              "editor/fundamentals/revision-history"
             ]
           }
         ]
@@ -309,6 +300,7 @@
                   "scripting/protocols/converter-scripts",
                   "scripting/protocols/path-effect-scripts",
                   "scripting/protocols/transition-condition-scripts",
+                  "scripting/protocols/transition-scripts",
                   "scripting/protocols/listener-action-scripts",
                   "scripting/wgsl-shaders",
                   "scripting/protocols/util-scripts",
@@ -316,6 +308,7 @@
                 ]
               },
               "scripting/script-inputs",
+              "scripting/custom-properties",
               "scripting/data-binding",
               "scripting/pointer-events",
               {
@@ -326,7 +319,8 @@
                 ]
               },
               "scripting/configuration",
-              "scripting/keyboard-shortcuts"
+              "scripting/keyboard-shortcuts",
+              "scripting/security"
             ]
           },
           {
@@ -641,6 +635,7 @@
                 "pages": [
                   "scripting/api-reference/artboards/animation",
                   "scripting/api-reference/artboards/artboard",
+                  "scripting/api-reference/artboards/artboard-view",
                   "scripting/api-reference/artboards/drawable",
                   "scripting/api-reference/artboards/drawable-property",
                   "scripting/api-reference/artboards/drawable-property-kind",
@@ -654,11 +649,14 @@
                   "scripting/api-reference/artboards/listener-context",
                   "scripting/api-reference/artboards/node-data",
                   "scripting/api-reference/artboards/node-read-data",
+                  "scripting/api-reference/artboards/node-ref",
                   "scripting/api-reference/artboards/none-event",
                   "scripting/api-reference/artboards/pointer-event",
                   "scripting/api-reference/artboards/pointer-type",
                   "scripting/api-reference/artboards/property-key",
                   "scripting/api-reference/artboards/reported-event",
+                  "scripting/api-reference/artboards/scroll-event",
+                  "scripting/api-reference/artboards/scroll-phase",
                   "scripting/api-reference/artboards/text-input",
                   "scripting/api-reference/artboards/view-model",
                   "scripting/api-reference/artboards/view-model-change"
@@ -719,6 +717,7 @@
                   "scripting/api-reference/gpu/cull-mode",
                   "scripting/api-reference/gpu/depth-stencil-attachment",
                   "scripting/api-reference/gpu/depth-stencil-state",
+                  "scripting/api-reference/gpu/face-winding",
                   "scripting/api-reference/gpu/filter",
                   "scripting/api-reference/gpu/gpu-bind-group",
                   "scripting/api-reference/gpu/gpu-bind-group-layout",
@@ -738,6 +737,8 @@
                   "scripting/api-reference/gpu/render-pass-desc",
                   "scripting/api-reference/gpu/sampler-entry",
                   "scripting/api-reference/gpu/shader",
+                  "scripting/api-reference/gpu/stencil-face-state",
+                  "scripting/api-reference/gpu/stencil-op",
                   "scripting/api-reference/gpu/store-op",
                   "scripting/api-reference/gpu/texture-aspect",
                   "scripting/api-reference/gpu/texture-entry",
@@ -780,6 +781,7 @@
                 "pages": [
                   "scripting/api-reference/interfaces/audio-sound",
                   "scripting/api-reference/interfaces/audio-source",
+                  "scripting/api-reference/interfaces/bindable-artboard",
                   "scripting/api-reference/interfaces/blob",
                   "scripting/api-reference/interfaces/context",
                   "scripting/api-reference/interfaces/converter",
@@ -797,6 +799,7 @@
                   "scripting/api-reference/interfaces/property-enum",
                   "scripting/api-reference/interfaces/property-list",
                   "scripting/api-reference/interfaces/property-view-model",
+                  "scripting/api-reference/interfaces/rive-file",
                   "scripting/api-reference/interfaces/transition",
                   "scripting/api-reference/interfaces/transition-child",
                   "scripting/api-reference/interfaces/transition-condition",
@@ -932,6 +935,9 @@
                   "runtimes/web/loading-assets",
                   "runtimes/web/fonts",
                   "runtimes/web/semantics",
+                  "runtimes/web/focus",
+                  "runtimes/web/text-and-key-input",
+                  "runtimes/web/gamepad",
                   "runtimes/web/gpu-canvas",
                   "runtimes/web/preloading-wasm",
                   "runtimes/web/caching-a-rive-file",
@@ -962,6 +968,8 @@
                   "runtimes/react/loading-assets",
                   "runtimes/react/fonts",
                   "runtimes/react/semantics",
+                  "runtimes/react/focus",
+                  "runtimes/react/text-and-key-input",
                   "runtimes/react/gpu-canvas",
                   "runtimes/react/preloading-wasm",
                   "runtimes/react/caching-a-rive-file",
@@ -984,6 +992,7 @@
                 "group": "React Native",
                 "pages": [
                   "runtimes/react-native/react-native",
+                  "runtimes/react-native/gpu-canvas",
                   "runtimes/react-native/loading-rive-files",
                   "runtimes/react-native/props",
                   "runtimes/react-native/rive-ref-methods",
@@ -994,10 +1003,13 @@
                   "runtimes/react-native/layouts",
                   "runtimes/react-native/state-machines",
                   "runtimes/react-native/data-binding",
+                  "runtimes/react-native/typescript-schemas",
                   "runtimes/react-native/loading-assets",
                   "runtimes/react-native/fonts",
                   "runtimes/react-native/caching-a-rive-file",
+                  "runtimes/react-native/semantics",
                   "runtimes/react-native/playing-audio",
+                  "runtimes/react-native/logging",
                   {
                     "group": "Legacy Features",
                     "pages": [
@@ -1052,7 +1064,9 @@
                   "runtimes/apple/loading-assets",
                   "runtimes/apple/fonts",
                   "runtimes/apple/caching-a-rive-file",
+                  "runtimes/apple/deferred-file-loading",
                   "runtimes/apple/semantics",
+                  "runtimes/apple/focus",
                   "runtimes/apple/playing-audio",
                   "runtimes/apple/logging",
                   {
@@ -1072,6 +1086,7 @@
                 "group": "Android",
                 "pages": [
                   "runtimes/android/android",
+                  "runtimes/android/gpu-canvas",
                   "runtimes/android/artboards",
                   "runtimes/android/layouts",
                   "runtimes/android/state-machines",
@@ -1081,6 +1096,7 @@
                   "runtimes/android/caching-a-rive-file",
                   "runtimes/android/playing-audio",
                   "runtimes/android/logging",
+                  "runtimes/android/handling-render-context-loss",
                   "runtimes/android/rendering-to-a-bitmap",
                   {
                     "group": "Legacy Features",
@@ -1185,6 +1201,13 @@
               "cli/overview",
               "cli/getting-started",
               "cli/agents",
+              {
+                "group": "Publishing",
+                "pages": [
+                  "cli/publishing",
+                  "cli/monthly-allowance"
+                ]
+              },
               "cli/examples"
             ]
           },
@@ -1192,7 +1215,8 @@
             "group": "Reference",
             "pages": [
               "cli/reference/commands",
-              "cli/reference/project-config"
+              "cli/reference/project-config",
+              "cli/reference/status-bar"
             ]
           }
         ]
@@ -1232,7 +1256,16 @@
                   "account-admin/account-overview/delete-my-account",
                   "account-admin/workspaces/reactivating-a-canceled-workspace"
                 ]
-              }
+              },
+              {
+                "group": "Workspaces",
+                "pages": [
+                  "account-admin/workspaces/workspaces-overview",
+                  "account-admin/workspaces/managing-workspaces",
+                  "account-admin/workspaces/managing-workspace-members"
+                ]
+              },
+              "account-admin/bring-your-own-bucket"
             ]
           }
         ]
@@ -1273,7 +1306,7 @@
       "x": "https://twitter.com/rive_app",
       "instagram": "https://www.instagram.com/rive.app/",
       "github": "https://github.com/rive-app",
-      "discord": "https://discord.com/invite/FGjmaTr"
+      "discord": "https://discord.gg/rive-app"
     },
     "links": [
       {
@@ -1319,6 +1352,14 @@
           {
             "label": "Privacy Policy",
             "href": "/docs/legal/privacy-policy"
+          },
+          {
+            "label": "Data Protection Addendum",
+            "href": "/docs/legal/data-protection-addendum"
+          },
+          {
+            "label": "Your Privacy Choices",
+            "href": "https://rive.app/?cookie-settings"
           }
         ]
       }
@@ -1333,6 +1374,22 @@
     }
   },
   "redirects": [
+    {
+      "source": "/editor/design/bucket-tool",
+      "destination": "/editor/design/freehand-drawing#bucket-tool"
+    },
+    {
+      "source": "/state-machine",
+      "destination": "/editor/state-machine/state-machine"
+    },
+    {
+      "source": "/editor/state-machine/overview",
+      "destination": "/editor/state-machine/state-machine"
+    },
+    {
+      "source": "/editor/state-machine/layers",
+      "destination": "/editor/state-machine/state-machine#layers"
+    },
     {
       "source": "/editor/share-links/:slug*",
       "destination": "/editor/embed-urls/:slug*"
@@ -1360,6 +1417,14 @@
     {
       "source": "/editor/fundamentals/nested-artboards",
       "destination": "/editor/fundamentals/components"
+    },
+    {
+      "source": "/editor/fundamentals/transform-spaces",
+      "destination": "/editor/fundamentals/groups#using-groups-as-pivots"
+    },
+    {
+      "source": "/editor/fundamentals/freeze-and-origin",
+      "destination": "/editor/fundamentals/origin"
     },
     {
       "source": "/scripting/ai-agent",
@@ -1674,8 +1739,28 @@
       "destination": "/editor/manipulating-shapes/bones"
     },
     {
-      "source": "/editor/layouts/scrolling",
-      "destination": "/editor/constraints/scroll-constraint"
+      "source": "/editor/fundamentals/fill-and-stroke-tips",
+      "destination": "/editor/fundamentals/fill-and-stroke"
+    },
+    {
+      "source": "/editor/fundamentals/pen-tool-tips",
+      "destination": "/editor/fundamentals/pen-tool-overview"
+    },
+    {
+      "source": "/editor/fundamentals/group-tips",
+      "destination": "/editor/fundamentals/groups"
+    },
+    {
+      "source": "/editor/fundamentals/edit-vertices-tips",
+      "destination": "/editor/fundamentals/edit-vertices"
+    },
+    {
+      "source": "/editor/fundamentals/shape-and-path-tips",
+      "destination": "/editor/fundamentals/shapes-and-paths-overview"
+    },
+    {
+      "source": "/runtimes/react-native/loading-rive-to-expo",
+      "destination": "/runtimes/react-native/adding-rive-to-expo"
     },
     {
       "source": "/home/account-admin/workspaces/workspace-status",
@@ -1683,12 +1768,20 @@
     },
     {
       "source": "/editor/layouts/layout-styles",
-      "destination": "/editor/layouts/layout-parameters#styles"
+      "destination": "/editor/layouts/arranging-children#styles"
+    },
+    {
+      "source": "/editor/layouts/layout-parameters",
+      "destination": "/editor/layouts/arranging-children"
     }
   ],
   "integrations": {
     "amplitude": {
       "apiKey": "38803036884a752b104ee4bf501e0945"
+    },
+    "cookies": {
+      "key": "rive_analytics",
+      "value": "granted"
     }
   },
   "styling": {

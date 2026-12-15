@@ -8,7 +8,7 @@ export const Demos = ({
   // where in the list do you want to put the custom children
   childrenIndex = 0,
   // Override the title and description, say "Learn by Example" instead
-  learnByExample = false
+  learnByExample = false,
 }) => {
   const examplesData = {
     accessibilityReducedMotion: {
@@ -29,6 +29,30 @@ export const Demos = ({
         editor: "https://rive.app/community/files/28147-randomize-exit/"
       },
     },
+    gamepadListeners: {
+      title: 'Gamepad Listeners',
+      description: 'Minimal demo that controls shapes with a gamepad\'s joystick and buttons.',
+      image: "https://static.rive.app/docs/gamepad.png",
+      links: {
+        editor: "https://rive.app/community/files/28995-54925-gamepad-listeners"
+      },
+    },
+    gamepadRadialMenu: {
+      title: 'Gamepad Radial Menu',
+      description: 'Pick items from a 3D radial menu with a gamepad\'s joystick and buttons.',
+      image: "https://static.rive.app/docs/gamepad-radial-menu.png",
+      links: {
+        editor: "https://rive.app/community/files/29015-gamepad-radial-demo/"
+      },
+    },
+    gamepadGame: {
+      title: 'Gamepad Game',
+      description: 'A playable game you control entirely with a gamepad.',
+      image: "https://static.rive.app/docs/gamepad-game-demo.png",
+      links: {
+        editor: "https://rive.app/community/files/29016-gamepad-game/"
+      },
+    },
     ikConstraint: {
       title: 'IK Constraints',
       description: 'Check out this example to see IK constraints in action.',
@@ -37,6 +61,15 @@ export const Demos = ({
       links: {
         editor: "https://rive.app/community/files/28080-ik-constraint/",
       }
+    },
+    textFollowPath: {
+      title: 'Text Follow Path',
+      description: 'Use the Follow Path text modifier to make text follow a vector path.',
+      riv: 'https://static.rive.app/rivs/text_follow_path.riv',
+      stateMachines: "State Machine 1",
+      links: {
+        editor: "https://rive.app/community/files/29023-text-follow-path"
+      },
     },
     accessibilityReducedMotion: {
       title: 'Reduced Motion Example',
@@ -47,6 +80,32 @@ export const Demos = ({
         editor: "https://rive.app/community/files/28077-accessibility-reduced-motion"
       },
     },
+    nSlicing: {
+      title: 'N-Slicing ',
+      description: 'N-Slice a group that includes vector and raster artwork to build a panel that resizes without distorting.',
+      riv: 'https://static.rive.app/rivs/n-slicing.riv',
+      stateMachines: "State Machine 1",
+      links: {
+        editor: "https://rive.app/community/files/29038-tutorial-n-slicing/"
+      },
+    },
+    meshAndBones: {
+      title: 'Mesh and Bones',
+      description: 'Deform raster images with meshes controlled by bones.',
+      video: 'https://static.rive.app/docs/mesh.mp4',
+      links: {
+        editor: "https://rive.app/community/files/28327-mesh-and-bones/"
+      },
+    },
+    componentMesh: {
+      title: 'Component Mesh',
+      description: 'Add a mesh deformation to a nested component.',
+      riv: 'https://static.rive.app/rivs/component_mesh.riv',
+      stateMachines: "State Machine 1",
+      links: {
+        editor: "https://rive.app/community/files/29045-component-mesh/"
+      },
+    },
     listenerExamples: {
       title: 'Listener Pointer Events',
       description: 'See each Listen To condition in action.',
@@ -54,6 +113,7 @@ export const Demos = ({
       stateMachines: "State Machine 1",
       artboard: "Artboard 1",
       layout: true,
+      layoutScaleFactor: .8,
       links: {},
       source: [
         "https://rive.app/community/files/28817-listener-pointer-events/"
@@ -353,6 +413,22 @@ export const Demos = ({
       links: {
         editor: "https://rive.app/community/files/28081-constraints/"
       },
+    },
+    clipping: {
+      title: "Clipping",
+      image: "/images/editor/manipulating-shapes/clipping-demo.png",
+      description: "Clipping, multiple clips, inverse clipping, and fill rules.",
+      links: {
+        editor: "https://rive.app/community/files/29092-clipping/"
+      },
+    },
+    effectGroups: {
+      title: "Effect Groups",
+      image: "/images/editor/manipulating-shapes/effect-groups-demo.png",
+      description: "Share path effects across shapes with Effect Groups, and combine effects in a stack.",
+      links: {
+        editor: "https://rive.app/community/files/29094-effect-groups/"
+      },
     }
   }
 
@@ -397,7 +473,7 @@ export const Demos = ({
     const rive = window.rive;
 
     examples.forEach((example) => {
-      const { riv, stateMachines = "State Machine 1", artboard, layout } = examplesData[example];
+      const { riv, stateMachines = "State Machine 1", artboard, layout, layoutScaleFactor } = examplesData[example];
       if (riv) {
         const canvasId = `rive-canvas-${example}`;
         const canvas = document.getElementById(canvasId);
@@ -412,6 +488,7 @@ export const Demos = ({
             autoplay: true,
             layout: new rive.Layout({
               fit: layout ? rive.Fit.Layout : rive.Fit.Contain,
+              ...(layoutScaleFactor !== undefined && { layoutScaleFactor }),
             }),
             onLoad: () => {
               r.resizeDrawingSurfaceToCanvas();
@@ -507,7 +584,7 @@ export const Demos = ({
       `
     }>
       {examples.map((example, index) => {
-        const { title, image, links, description, source, riv } = examplesData[example]
+        const { title, image, video, links, description, source, riv } = examplesData[example]
         const canvasId = `rive-canvas-${example}`
 
         return (
@@ -531,7 +608,20 @@ export const Demos = ({
                   }
 
                   {
-                    riv && !image && (
+                    video && !image && (
+                      <video
+                        src={getSrc(video)}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        className="w-full h-full object-cover object-center"
+                      />
+                    )
+                  }
+
+                  {
+                    riv && !image && !video && (
                       <canvas id={canvasId} style={{ width: "100%", height: "100%"}} />
                     )
                   }

@@ -14,65 +14,118 @@ For most dynamic asset swapping use cases, we recommend [data binding](/game-run
   </Card>
 </CardGroup>
 
-This page explains how to use the `CustomAssetLoaderCallback` to swap fonts, images, or audio assets at the file level within a Rive file.
+This page explains how to swap fonts, images, or audio assets at the file level within a Rive file, when you load it.
 
 This approach is useful when you want your replacement asset to be used everywhere the original appears throughout the file. For example, if you need to replace a font globally, so that all text that uses that font updates automatically, you can do so in one place instead of configuring individual property bindings for each instance.
 
 ## Setting up asset loading
 
-To swap assets at runtime, provide a callback when loading your Rive file:
+How you provide the replacement assets depends on the [API](/game-runtimes/unity/fundamentals#sync-and-async-apis) you load the file with.
 
-```csharp
-File.Load(Asset asset, CustomAssetLoaderCallback customAssetLoaderCallback);
-File.Load(TextAsset asset, CustomAssetLoaderCallback customAssetLoaderCallback);
-File.Load(byte[] riveFileByteContents, CustomAssetLoaderCallback customAssetLoaderCallback);
-```
+<Tabs>
+  <Tab title="Sync API">
+    Provide a `CustomAssetLoaderCallback` when loading your Rive file:
 
-Your callback will be invoked whenever the runtime needs to load an asset. The callback should return `true` if you've handled the asset loading, or `false` to let the runtime handle it using the default loading behavior.
+    ```csharp
+    File.Load(Asset asset, CustomAssetLoaderCallback customAssetLoaderCallback);
+    File.Load(TextAsset asset, CustomAssetLoaderCallback customAssetLoaderCallback);
+    File.Load(byte[] riveFileByteContents, CustomAssetLoaderCallback customAssetLoaderCallback);
+    ```
 
-Here's an example showing how you might swap a font at runtime:
+    Your callback will be invoked whenever the runtime needs to load an asset. The callback should return `true` if you've handled the asset loading, or `false` to let the runtime handle it using the default loading behavior.
 
-```csharp
-private FontOutOfBandAsset m_fontOobAsset;
-private File m_file;
-FontEmbeddedAssetReference fontEmbeddedAssetReference
+    Here's an example showing how you might swap a font at runtime:
 
-private bool OobAssetLoaderDelegate(EmbeddedAssetReference assetReference)
-{
-    // Keep a reference to the fontEmbeddedAssetReference so we can update the font again later
-    fontEmbeddedAssetReference = assetReference as FontEmbeddedAssetReference;
-    if (fontEmbeddedAssetReference != null)
+    ```csharp
+    private FontOutOfBandAsset m_fontOobAsset;
+    private File m_file;
+    private FontEmbeddedAssetReference fontEmbeddedAssetReference;
+
+    private bool OobAssetLoaderDelegate(EmbeddedAssetReference assetReference)
     {
-        fontEmbeddedAssetReference.SetFont(m_fontOobAsset);
-        return true;
+        // Keep a reference to the fontEmbeddedAssetReference so we can update the font again later
+        fontEmbeddedAssetReference = assetReference as FontEmbeddedAssetReference;
+        if (fontEmbeddedAssetReference != null)
+        {
+            fontEmbeddedAssetReference.SetFont(m_fontOobAsset);
+            return true;
+        }
+        return false;
     }
-    return false;
-}
 
-private void Start()
-{    
-    m_fontOobAsset.Load();  
-    m_file = Rive.File.Load(asset, OobAssetLoaderDelegate);
+    private void Start()
+    {
+        m_fontOobAsset.Load();
+        m_file = Rive.File.Load(asset, OobAssetLoaderDelegate);
 
-    // You could call fontEmbeddedAssetReference.SetFont() here again to change the font
-}
+        // You could call fontEmbeddedAssetReference.SetFont() here again to change the font
+    }
 
-private void OnDestroy()
-{  
-    m_fontOobAsset.Unload();  
-    m_file.Dispose();
-}
-```
+    private void OnDestroy()
+    {
+        m_fontOobAsset.Unload();
+        m_file.Dispose();
+    }
+    ```
 
-#### Overload with fallback
+    #### Overload with fallback
 
-An overload of `Rive.File.Load()` includes a `fallbackToAssignedAssets` parameter.
+    An overload of `Rive.File.Load()` includes a `fallbackToAssignedAssets` parameter.
 
-If set to `true `and your custom loader doesn't handle a certain asset, the runtime will look for references assigned to your Rive asset in the Unity Inspector and automatically load them if they exist. This is handy when you only want to replace some assets and rely on default references for the rest.
+    If set to `true` and your custom loader doesn't handle a certain asset, the runtime will look for references assigned to your Rive asset in the Unity Inspector and automatically load them if they exist. This is handy when you only want to replace some assets and rely on default references for the rest.
 
-```csharp
-var file = File.Load(myRiveAsset, MyCustomAssetLoader, fallbackToAssignedAssets: true);
-```
+    ```csharp
+    var file = File.Load(myRiveAsset, MyCustomAssetLoader, fallbackToAssignedAssets: true);
+    ```
+  </Tab>
+  <Tab title="Async API">
+    Pass a dictionary of replacement assets to `FileHandle.LoadAsync`, keyed by the asset id shown in the Rive Editor. For a referenced asset, the id is also the number at the end of its exported file name. See [Referenced assets](/game-runtimes/unity/loading-assets#referenced-assets).
+
+    ```csharp
+    FileHandle.LoadAsync(Asset asset, IReadOnlyDictionary<uint, OutOfBandAsset> assets);
+    FileHandle.LoadAsync(byte[] bytes, IReadOnlyDictionary<uint, OutOfBandAsset> assets);
+    ```
+
+    When loading from a Rive asset, ids you leave out keep the assets assigned in the Unity Inspector.
+
+    Here's an example showing how you might swap a font at runtime:
+
+    ```csharp
+    [SerializeField] private Asset asset;
+    [SerializeField] private FontOutOfBandAsset m_fontOobAsset;
+    private FileHandle m_file;
+    private bool m_destroyed;
+
+    // The font's asset id, from the Rive Editor
+    private const uint FontAssetId = 887377;
+
+    private async void Start()
+    {
+        var assets = new Dictionary<uint, OutOfBandAsset>
+        {
+            { FontAssetId, m_fontOobAsset },
+        };
+        FileHandle file = await FileHandle.LoadAsync(asset, assets);
+
+        // We were destroyed while the file was loading, so free it now.
+        if (m_destroyed)
+        {
+            file.Dispose();
+            return;
+        }
+        m_file = file;
+    }
+
+    private void OnDestroy()
+    {
+        m_destroyed = true;
+        m_file?.Dispose();
+    }
+    ```
+
+    The file loads the assets you pass it and unloads them when it's freed, so you don't need to call `Load()` on them first. If you do, call `Unload()` when you're done with them.
+  </Tab>
+</Tabs>
 
 ## Asset types
 
@@ -86,7 +139,7 @@ You can swap these types of assets at runtime:
 
 ## Asset reference types
 
-When handling assets in your callback, you'll need to check the type of the `EmbeddedAssetReference` before setting the asset. Each asset type has its own reference class with specific setter methods:
+With the sync API, when handling assets in your callback, you'll need to check the type of the `EmbeddedAssetReference` before setting the asset. Each asset type has its own reference class with specific setter methods:
 
 ```csharp
 private bool AssetLoaderDelegate(EmbeddedAssetReference assetReference)
@@ -120,7 +173,7 @@ private bool AssetLoaderDelegate(EmbeddedAssetReference assetReference)
 
 When working with runtime asset swapping, we recommend following these best practices:
 
-1. Always call `Load()` on your Out-Of-Band asset before using it in the callback
+1. With the sync API, always call `Load()` on your Out-Of-Band asset before using it in the callback
 
 2. Dispose of resources properly:
 

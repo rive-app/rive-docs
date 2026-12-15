@@ -5,7 +5,6 @@ noindex: true
 ---
 
 import LegacyDataBindingNotice from '/snippets/unity/legacy-databinding-notice.mdx';
-import LegacyApiNotice from '/snippets/unity/legacy-api-notice.mdx';
 
 import { YouTube } from "/snippets/youtube.mdx";
 
@@ -16,46 +15,22 @@ import Overview from "/snippets/runtimes/events/overview.mdx"
 ## Accessing events
 
 The following code demonstrates accessing all Rive events reported from an active state machine.
-<Tabs>
-    <Tab title="Components">
 
-        With a reference to the **Rive Widget,** you can subscribe to the `OnRiveEventReported`  event in your scripts:
+With a reference to the **Rive Widget,** you can subscribe to the `OnRiveEventReported` event in your scripts. This works the same with either [API](/game-runtimes/unity/fundamentals#sync-and-async-apis). The event is raised on the main thread.
 
-        ```csharp
-        ...
+```csharp
+...
 
-        private void OnEnable()
-        {
-            m_riveWidget.OnRiveEventReported += HandleRiveEventReported;
-        }
+private void OnEnable()
+{
+    m_riveWidget.OnRiveEventReported += HandleRiveEventReported;
+}
 
-        private void OnDisable()
-        {
-            m_riveWidget.OnRiveEventReported -= HandleRiveEventReported;
-        }
-        ```
-    </Tab>
-
-    <Tab title="Legacy API">
-
-        <LegacyApiNotice />
-
-        ```csharp
-        ...
-
-        foreach (var reportedEvent in m_stateMachine?.ReportedEvents() ?? Enumerable.Empty<ReportedEvent>())
-        {
-            Debug.Log($"Event received, name: \"{reportedEvent.Name}\", secondsDelay: {reportedEvent.SecondsDelay}");
-        }
-
-        // Important! Call `advance` after accessing events.
-        m_stateMachine?.Advance(Time.deltaTime);
-        ```
-
-        The method `ReportedEvents()` returns a list of `ReportedEvents`
-
-    </Tab>
-</Tabs>
+private void OnDisable()
+{
+    m_riveWidget.OnRiveEventReported -= HandleRiveEventReported;
+}
+```
 
 Let's look at a code snippet for a star-rating Rive file. If a reported event's name is **Star,** the **rating** property of type `float` and a **message** of type `string` are retrieved from the event data (custom properties).
 
@@ -64,43 +39,37 @@ private void HandleRiveEventReported(ReportedEvent reportedEvent)
 {
     Debug.Log($"Event received, name: \"{reportedEvent.Name}\", secondsDelay: {reportedEvent.SecondsDelay}");
 
-
     if (reportedEvent.Name == "Star")
     {
-           // You can access properties directly and cast them
-           if (evt.Properties.TryGetValue("rating", out object rating))
-           {
-               float ratingValue = (float)rating;
-               Debug.Log($"Rating: {ratingValue}");
-           }
+        // You can access properties directly and cast them
+        if (reportedEvent.Properties.TryGetValue("rating", out object rating))
+        {
+            float ratingValue = (float)rating;
+            Debug.Log($"Rating: {ratingValue}");
+        }
 
-           if (evt.Properties.TryGetValue("message", out object message))
-           {
-               string messageValue = message as string;
-               Debug.Log($"Message: {messageValue}");
-           }
+        if (reportedEvent.Properties.TryGetValue("message", out object message))
+        {
+            string messageValue = message as string;
+            Debug.Log($"Message: {messageValue}");
+        }
 
+        /*
+        // For typesafe access to properties, use the TryGet* methods
+        for (uint i = 0; i < reportedEvent.PropertyCount; i++)
+        {
+            ReportedEvent.Property property = reportedEvent.GetProperty(i);
 
-
-            /*
-            // For Typesafe access to properties, use the TryGet* methods
-            for (uint i = 0; i < evt.PropertyCount; i++)
+            if (property.Name == "rating" && property.TryGetNumber(out float ratingValue))
             {
-                ReportedEvent.Property property = evt.GetProperty(i);
-
-                if (property.Name == "rating" && property.TryGetNumber(out string ratingValue))
-                {
-                    Debug.Log($"Rating: {ratingValue}");
-                }
-                else if (property.Name == "message" && property.TryGetString(out string messageValue))
-                {
-                    Debug.Log($"Message: {messageValue}");
-
-                }
-
+                Debug.Log($"Rating: {ratingValue}");
             }
-             */
-
+            else if (property.Name == "message" && property.TryGetString(out string messageValue))
+            {
+                Debug.Log($"Message: {messageValue}");
+            }
+        }
+        */
     }
 }
 ```

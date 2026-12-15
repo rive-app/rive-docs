@@ -34,7 +34,9 @@ write(data: buffer, offset: number?, srcOffset: number?, byteLength: number?) ->
 ```
 </div>
 
-Copy CPU data into the buffer.
+Copy CPU data into the buffer. Errors for an index buffer when a
+pass still open has drawn from it and the new indices would name a
+vertex no vertex buffer holds.
 @param data       Source bytes.
 @param offset     Byte offset into the GPU buffer (default 0).
 @param srcOffset  Byte offset into `data` to copy from (default 0).

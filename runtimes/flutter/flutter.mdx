@@ -59,18 +59,50 @@ Follow the steps below to integrate Rive into your Flutter apps.
   </Step>
   <Step title="Initialize Rive">
     <Info>
-      You're encouraged to call `await RiveNative.init()` at the start of your app, or before you use Rive. For example, in `main.dart`. This will automatically be called the first time you load a Rive file, but if you want to ensure Rive is loaded before showing your first graphic, call it manually.
+      Call `RiveNative.init()` at the start of your app, for example in `main.dart`. Rive calls it on its own the first time you load a Rive file, but calling it yourself loads Rive before your first graphic and, from `0.15.0`, gives you the result. See [Initializing Rive](#initializing-rive).
     </Info>
-    ```dart
-    import 'package:rive/rive.dart';
+    <Tabs>
+      <Tab title="0.14.x">
+        ```dart
+        import 'package:rive/rive.dart';
 
-    Future<void> main() async {
-      WidgetsFlutterBinding.ensureInitialized();
-      // Call init before using Rive.
-      await RiveNative.init();
-      runApp(const MyApp());
-    }
-    ```
+        Future<void> main() async {
+          WidgetsFlutterBinding.ensureInitialized();
+          // Call init before using Rive.
+          await RiveNative.init();
+          runApp(const MyApp());
+        }
+        ```
+      </Tab>
+      <Tab title="0.15.0 and later">
+        ```dart
+        import 'package:rive/rive.dart';
+
+        bool useFlutterRenderer = false;
+
+        /// Pass this wherever you would pass `Factory.rive`.
+        Factory get riveFactory =>
+            useFlutterRenderer ? Factory.flutter : Factory.rive;
+
+        Future<void> main() async {
+          WidgetsFlutterBinding.ensureInitialized();
+          switch (await RiveNative.init()) {
+            case RiveNativeReady():
+              break;
+            case RiveRendererUnavailable():
+              // The Rive Renderer could not initialize. Fall back to Flutter.
+              useFlutterRenderer = true;
+            case RiveNativeInitFailed():
+              // Rive cannot run, and it printed why. Leave Rive content out.
+              break;
+          }
+          runApp(const MyApp());
+        }
+        ```
+
+        The examples below pass `Factory.rive`. Pass `riveFactory` instead so the fallback applies. `RivePanel` and shared textures need `Factory.rive`, so leave them out when `useFlutterRenderer` is `true`.
+      </Tab>
+    </Tabs>
 
   </Step>
   <Step title="Add a Rive widget">
@@ -377,6 +409,7 @@ Follow the steps below to integrate Rive into your Flutter apps.
 - `sharedTexture`: An explicit `SharedRenderTexture` to draw into, bypassing the ancestor-based `RivePanel` lookup. Use this with [`SharedRenderTexture` and `RiveSurface`](#sharedrendertexture-and-rivesurface) to share a texture across arbitrary parts of the widget tree.
 - `drawOrder`: Stacking order when drawing to a shared texture with `Factory.rive` (default: `1`). Higher values draw on top. See [Draw Order](#draw-order).
 - `renderResolution`: How the widget's backing texture is sized with `Factory.rive` (default: `RenderResolution.display()`). Not valid with `useSharedTexture`/`sharedTexture`. See [Render Resolution](#render-resolution).
+- `drawOptimization`: When the widget redraws (default: `DrawOptimization.drawWhenChanged`). Not valid with `useSharedTexture`/`sharedTexture`. See [Draw optimization](#draw-optimization).
 
 ### `RiveWidgetBuilder`
 
@@ -427,6 +460,7 @@ RivePanel(
 - Set `useSharedTexture: true` in your `RiveWidget`s to enable shared texture rendering
 - Set `drawOrder` in your `RiveWidget`s to control stacking (see [Draw Order](#draw-order))
 - Set `renderResolution` on the panel to control how its shared texture is sized (see [Render Resolution](#render-resolution))
+- Set `drawOptimization` on the panel to control when its shared texture redraws (see [Draw optimization](#draw-optimization))
 - If you need to interleave Rive content with Flutter content, consider using separate `RivePanel`s or `Factory.flutter`
 - For complex scenarios, benchmark both approaches to determine the best performance strategy
 
@@ -470,6 +504,7 @@ Widget build(BuildContext context) {
 - You must call `dispose()` on textures created with `SharedRenderTexture.create()` to release the native texture.
 - `RiveSurface` is wrapped in `IgnorePointer` by default so pointer events are handled by the individual `RiveWidget`s. Set `ignorePointer: false` if pointer events should reach the native texture widget directly.
 - Set `renderResolution` on the `RiveSurface` to control how the shared texture is sized (see [Render Resolution](#render-resolution)).
+- Pass `drawOptimization` to `SharedRenderTexture.create()` to control when the shared texture redraws (see [Draw optimization](#draw-optimization)).
 
 ### Draw Order
 
@@ -495,6 +530,36 @@ For shared textures the surface owns the allocation: set `renderResolution` on t
 
 <Note>
 `renderResolution` only applies with `Factory.rive`. `Factory.flutter` paints directly into Flutter's canvas at composite resolution.
+</Note>
+
+### Draw optimization
+
+<Note>
+Available from `rive` `0.15.0`. See the [migration guide](/runtimes/flutter/migration-guide#version-0-15-0).
+</Note>
+
+By default, a Rive widget draws a frame only when something in its Artboard changed since the last draw. Advancing is unaffected: the widget advances while the content animates and stops once it settles. On frames that change nothing, the draw is skipped and the last drawn frame stays on screen. This applies to `Factory.rive` and `Factory.flutter`.
+
+`drawOptimization` takes a `DrawOptimization`:
+
+- `DrawOptimization.drawWhenChanged` (default): draw only when the Artboard changed.
+- `DrawOptimization.alwaysDraw`: draw on every advanced frame.
+
+```dart
+RiveWidget(
+  controller: controller,
+  drawOptimization: DrawOptimization.alwaysDraw,
+)
+```
+
+These still redraw even when the Artboard did not change: layout and resize, `fit` and `alignment` changes, texture recreation, a new painter, and a painter calling `notifyListeners()`.
+
+**Shared textures:** a [RivePanel](#rivepanel) or [`SharedRenderTexture`](#sharedrendertexture-and-rivesurface) redraws when any widget drawing into it changed, and then redraws all of them. It also redraws when a widget moves relative to the panel or the panel resizes. Set `drawOptimization` on the `RivePanel` or pass it to `SharedRenderTexture.create()`. Setting it on a `RiveWidget` alongside `useSharedTexture` or `sharedTexture` throws an assertion error.
+
+**Lower-level widgets:** `RiveArtboardWidget`, `RiveFileWidget`, and `RiveProceduralRenderingWidget` take the same `drawOptimization` parameter. `Artboard.didChange` is `true` when the Artboard changed since it was last drawn. Drawing clears it.
+
+<Note>
+If your Artboard painter (for example a `StateMachinePainter` subclass) draws more than its Artboard in `paint`, call `notifyListeners()` when that extra content changes, or use `DrawOptimization.alwaysDraw`. Otherwise those changes do not show until the Artboard changes. A painter without an Artboard always draws.
 </Note>
 
 ### `RiveWidgetController`
@@ -573,6 +638,53 @@ final file = await File.path("/path/to/animation.riv", riveFactory: Factory.rive
 final file = await File.decode(bytes, riveFactory: Factory.rive);
 ```
 
+## Initializing Rive
+
+<Note>
+Available from `rive` `0.15.0`. In `0.14.x`, `RiveNative.init()` returns a `bool`. See the [migration guide](/runtimes/flutter/migration-guide#version-0-15-0).
+</Note>
+
+`RiveNative.init()` starts Rive and returns a `RiveNativeInit`. It never throws. Rive calls it on its own the first time you load a file; call it yourself in `main()` to get the result. Ignoring the result is an analyzer warning.
+
+The result is one of three cases:
+
+- `RiveNativeReady`: Rive is ready. `Factory.rive` and `Factory.flutter` both work.
+- `RiveRendererUnavailable`: Rive runs, but the Rive Renderer could not initialize, for example because there is no GPU or render context. On web, this means the browser refused a WebGL2 context when Rive started, and that holds until the page reloads. `Factory.rive.isSupported` is `false` and `Factory.rive` decodes nothing. To keep showing Rive content, fall back to `Factory.flutter`. `reason` says why the Rive Renderer could not initialize.
+- `RiveNativeInitFailed`: Rive could not start, for example because the native library is missing or the browser could not load Rive's wasm files. `message` names the cause and the fix; `error` and `stackTrace` hold the underlying error. A later call to `init()` tries again.
+
+Rive does not switch to `Factory.flutter` for you. Keep the factory in one place and pass it wherever you would pass `Factory.rive`. [RivePanel](#rivepanel) and [shared textures](#sharedrendertexture-and-rivesurface) need `Factory.rive`, so leave them out on the fallback path:
+
+```dart highlight={3,6-7,16}
+import 'package:rive/rive.dart';
+
+bool useFlutterRenderer = false;
+
+/// Pass this wherever you would pass `Factory.rive`.
+Factory get riveFactory =>
+    useFlutterRenderer ? Factory.flutter : Factory.rive;
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  switch (await RiveNative.init()) {
+    case RiveNativeReady():
+      break;
+    case RiveRendererUnavailable():
+      // The Rive Renderer could not initialize. Fall back to Flutter.
+      useFlutterRenderer = true;
+    case RiveNativeInitFailed():
+      // Rive cannot run, and it printed why. Leave Rive content out.
+      break;
+  }
+  runApp(const MyApp());
+}
+```
+
+Rive prints `message`, and `reason` outside `flutter test`, to the console. Read them from the result to send them to your own logging.
+
+`Factory.rive.isSupported` is only meaningful once `init()` has completed.
+
+When `init()` fails, `File.decode`, `File.asset`, `File.url`, and `File.path` throw a `StateError` with the same `message`. `RiveWidgetBuilder` shows it as `RiveFailed`, wrapped in a `RiveFileLoaderException`. A `FileLoader` keeps a failed load, so create a new one to retry after `init()` succeeds.
+
 ## Error handling
 
 The Rive Flutter package provides specific exception types for different error scenarios:
@@ -639,6 +751,8 @@ When creating a Rive `File` or `FileLoader`, you need to specify a factory to us
 
 You can use different renderers for different graphics in your app.
 
+From `0.15.0`, `RiveNative.init()` tells you when the Rive Renderer cannot initialize, so you can handle it, for example by falling back to `Factory.flutter`. See [Initializing Rive](#initializing-rive).
+
 Some considerations when choosing a renderer:
 
 - If you plan on showing many Rive graphics that are all drawing to different Rive widgets consider using a [RivePanel](#rivepanel) with `Factory.rive` to draw multiple graphics to the same texture to reduce the overhead of allocating native render targets and textures. Or make use of `Factory.flutter`.
@@ -664,7 +778,7 @@ flutter run --no-enable-impeller
 
 If you encounter issues with Rive in Flutter, consider the following:
 
-- Ensure you have called `await RiveNative.init()` before using any Rive features.
+- Call `RiveNative.init()` before using any Rive features. From `0.15.0`, also check its result. See [Initializing Rive](#initializing-rive).
 - Check the console for any error messages related to Rive.
 - Make sure your Rive files are correctly referenced in `pubspec.yaml` and exist in the specified paths.
 - If using `RiveWidgetBuilder`, ensure you handle all possible states (loading, loaded, failed) in the builder function.

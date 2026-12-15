@@ -37,6 +37,10 @@ The next step is to bind data to it using Data Binding. This will determine the 
 - Using the View Model List property
 - Using a View Model Number property together with a Number to List converter
 
+### View Model mapping
+
+By default, each list item is drawn with the Artboard its View Model is bound to. To use a different Artboard, select the Artboard List and click `+` in the **View Model mapping** section of the inspector. Then choose a View Model and the Artboard that should draw list items of that type.
+
 ## View Model list property
 
 <Note>
@@ -67,6 +71,8 @@ To Create a View Model List and bind it to an Artboard List:
     After adding your List items, go back to the Hierarchy tab, select the Artboard List, and from the Artboard List property dropdown, select the ViewModel List property you created above.
   </Step>
 </Steps>
+
+To remove the binding, click the delete button next to the Artboard List property dropdown.
 
 Run the state machine and you should see your list items. Remember that the layout will be determined by the Artboard List's parent, so modify the parent's settings in order to tweak your List's layout
 
@@ -106,13 +112,76 @@ To Create a View Model Number to List converter and bind it to an Artboard List:
 
 Run the state machine and you should see your list items. Remember that the layout will be determined by the Artboard List's parent, so modify the parent's settings in order to tweak your List's layout
 
+## List paths
+
+A List Path is a path whose points come from a View Model List. Each list item becomes one vertex, so adding, removing, or changing items reshapes the path at runtime. Use List Paths for charts and graphs, connectors between moving objects, or any shape driven by data.
+
+<Steps>
+  <Step title="Create a vertex View Model">
+    In the **Data** panel, create a View Model to represent one vertex. Click `+` next to it and add **List Attributes \> Path \> Vertex X** and **Vertex Y**. Add [handle attributes](#path-list-attributes) too if you want curves.
+  </Step>
+  <Step title="Add a List property">
+    In the View Model bound to your Artboard, add a **List** property and add an item for each vertex, using instances of your vertex View Model.
+  </Step>
+  <Step title="Create the List Path">
+    Open **Create Tools** in the toolbar, select **List Path**, and click the stage. This creates a shape with a fill and an empty List Path.
+  </Step>
+  <Step title="Bind the source">
+    Select the List Path, and in the **Inspector**, set **Source** to your List property.
+  </Step>
+</Steps>
+
+The path draws its vertices in list order. Toggle **Close Path** in the **Inspector** to join the last vertex to the first.
+
+<Note>
+  You can't edit a List Path's vertices on the stage. Change the list items and their values instead.
+</Note>
+
+## List attributes
+
+List attributes are special View Model properties that connect a list item to its List. To add one, click the `+` button next to your item's View Model and select **List Attributes**.
+
+The **General** group contains attributes any list item can use:
+
+- [**Index**](#view-model-list-item-index): the item's position in its parent List.
+- [**Draw Index**](#view-model-list-item-draw-index): a number that sets the item's draw order.
+
+The **Path** group contains attributes for [List Paths](#path-list-attributes).
+
+The **Text** group contains attributes for [text lists](#text-list-attributes).
+
+### Path list attributes
+
+Add these attributes to the vertex View Model from **List Attributes \> Path**. All are Numbers.
+
+- **Vertex X** and **Vertex Y**: the vertex position, relative to the List Path.
+
+Without handle attributes, each vertex is a sharp corner. To curve the path, set the bezier handles with either offsets or a length and angle:
+
+- **Cubic In X**, **Cubic In Y**, **Cubic Out X**, and **Cubic Out Y**: the in and out handle positions, relative to the vertex.
+- **Distance** and **Rotation**: set both handles to the same length and angle, in degrees.
+- **In Distance**, **In Rotation**, **Out Distance**, and **Out Rotation**: the length and angle of each handle on its own.
+
+### Text list attributes
+
+A text can build its runs from a list. Select the text, then use **Bind** in the **Text Runs** section of the Inspector to bind a View Model List property. Each list item becomes a text run.
+
+Add these attributes to the item's View Model from **List Attributes \> Text** to set each run's text and style:
+
+- **Text Content**: a String that sets the run's text.
+- **Text Style**: a String naming one of the text's styles to apply to the run. If no style has that name, the run uses the first style.
+
+<Tip>
+  In the Data panel, click **+** and select **View Model \> Templates \> Text Run** to create a View Model that already has both attributes.
+</Tip>
+
 ## View Model list item index
 
 There may be times where it is useful for the Artboard to know at which index it exists within its parent List. This is available using the View Model list item index property.
 
 <YouTube id="CHXIOKQOq6Y" />
 
-This can be added to your item's View Model by clicking the + button and selecting **List Attributes \> Index**.
+This can be added to your item's View Model by clicking the + button and selecting **List Attributes \> General \> Index**.
 
 ![List Attributes menu with Index hovered after clicking + on the item's View Model](/images/editor/list-index.png)
 
@@ -122,10 +191,16 @@ This property can then be bound to an object's properties and used directly (for
   When using item index with the [List property](/editor/data-binding/lists#view-model-list-property) and list items, be aware that if more than 1 list item is bound to the same View Model instance, they will share the same index value
 </Info>
 
+## View Model list item draw index
+
+By default, a List draws its items in list order. To control the draw order yourself, add a draw index to your item's View Model by clicking the + button and selecting **List Attributes \> General \> Draw Index**.
+
+Draw Index is a Number property. When your item's View Model has one, the List draws its items in ascending draw index order instead of list order. Bind or change the value to bring items in front of or behind each other.
+
 ## Lists & scrolling
 
 If you add your Artboard List as a child of a Layout, your List items will behave as children of its parent's Layout. This means things like direction, wrapping, padding, gap, alignment, etc. are all dictated by the parent Layout's properties.
 
-In addition, if you have applied a [Scroll Constraint](/editor/layouts/scrolling) to the parent Layout, the List items will have the ability to scroll out of the box without any additional setup.
+In addition, if you have applied a [Scroll Constraint](/editor/constraints/scroll-constraint) to the parent Layout, the List items will have the ability to scroll out of the box without any additional setup.
 
-There are additional Scroll properties that can be applied when scrolling Lists. See [List Scrolling](/editor/layouts/scrolling#list-scrolling) for more details.
+There are additional Scroll properties that can be applied when scrolling Lists. See [List Scrolling](/editor/constraints/scroll-constraint#scrolling-a-list) for more details.

@@ -8,6 +8,10 @@ import LegacyDataBindingNotice from '/snippets/unity/legacy-databinding-notice.m
 
 <LegacyDataBindingNotice subject="Inputs" />
 
+<Note>
+  State machine inputs are only available with the sync API, in a **Rive Panel** with its **Threading Mode** set to **Main Thread**.
+</Note>
+
 ## Accessing inputs
 
 There are three input types, each extends `SMIInput` (State Machine Input):
@@ -67,9 +71,9 @@ Retrieve a list of all `SMIInputs`:
 
 ```csharp
 var inputs = m_riveStateMachine.Inputs();
-foreach (var input in inputs)
+for (int i = 0; i < inputs.Count; i++)
 {
-    switch (input)
+    switch (inputs[i])
     {
         case SMITrigger smiTrigger:
         {
@@ -92,7 +96,7 @@ foreach (var input in inputs)
 
 ## Accessing nested inputs
 
-![Image](https://ucarecdn.com/2ef96393-bf13-4445-950b-1626235a25eb/)
+![Volume Molecule artboard containing the Volume Component and FX Component, with Export name checked on FX Component](/images/runtimes/nested-component-path-two-levels-deep.png)
 set the **Volume** input from the above example:
 
 ```csharp

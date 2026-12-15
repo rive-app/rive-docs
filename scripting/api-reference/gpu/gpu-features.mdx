@@ -103,3 +103,16 @@ Maximum number of samplers per shader stage.
 Maximum MSAA sample count for color render targets (always a power-of-two: 1, 2, 4, or 8).
 
 
+### `minUniformBufferOffsetAlignment`
+
+What setBindGroup's dynamic offsets must be a multiple of.
+
+
+### `multisampledTextureRead`
+
+A shader reading texture_multisampled_2d or texture_depth_multisampled_2d
+sees each sample. False on GL and WebGL2, where a read returns the
+resolved texture: every sample index reads the same value and
+textureNumSamples is 1.
+
+

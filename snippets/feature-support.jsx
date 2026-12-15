@@ -2,6 +2,7 @@
 export const FeatureSupportGroup = ({
     feature,
     runtime,
+    title,
     children
 }) => {
     // All accordions are expanded by default
@@ -53,6 +54,14 @@ export const FeatureSupportGroup = ({
     ]
 
     const featuresInOrder = [
+        "layerMasks",
+        "bitmapCache",
+        "artboardFills",
+        "componentMeshes",
+        "imageFills",
+        "innerOuterStrokes",
+        "angularGradients",
+        "additiveStrength",
         "gamepad",
         "textInput",
         "focus",
@@ -61,6 +70,7 @@ export const FeatureSupportGroup = ({
         "globalViewModels",
         "dataBindingFonts",
         "semantics",
+        "animaScript",
         "scripting",
         "dataBindingListsImagesArtboards",
         "rightToLeftLayoutsText",
@@ -70,36 +80,187 @@ export const FeatureSupportGroup = ({
         "nSlicing",
         "layouts",
         "fallbackFonts",
-        "randomization",
         "audio",
         "outOfBandAssets",
         "text",
-        "followPath",
-        "interpolationOnStates",
-        "joysticks",
-        "solos",
-        "speedOnStates",
-        "graphEditor",
-        "listeners",
-        "meshDeformation",
         "cachingARiveFile",
-        "rasterAssets",
         "events",
         "nestedText",
     ]
 
     const features = {
+        layerMasks: {
+            title: "Layer Masks",
+            runtimes: {
+                webCanvas: { supported: false, description: "Not supported" },
+                webCanvasLite: { supported: false, description: "Not supported" },
+                webWebGL: { supported: false, description: "Not supported" },
+                webWebGL2: { supported: true, version: "2.50.0" },
+                reactCanvas: { supported: false, description: "Not supported" },
+                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.39.0" },
+                reactNative: { supported: true, partial: true, version: "0.5.13", description: "GPU Canvas required" },
+                reactNativeLegacy: { supported: false, description: "Not supported" },
+                flutter: { supported: true, version: "0.15.0-dev.4", description: "Rive Renderer only" },
+                apple: { supported: true, partial: true, version: "6.28.0", description: "GPU Canvas required; no simulators" },
+                android: { supported: true, version: "11.16.3", description: "GPU Canvas required" },
+                cpp: { supported: true, description: "GPU Canvas required" },
+                unity: { supported: true, version: "0.5.2-exp.9" },
+                unreal: { supported: true, partial: true, version: "0.4.26-weekly_2026_10_03", description: "Requires -riveRenderOverride=raster" }
+            }
+        },
+        bitmapCache: {
+            title: "Bitmap Cache",
+            runtimes: {
+                webWebGL2: { supported: true, version: "2.49.2" },
+                webCanvas: { supported: false, description: "Not supported; draws without caching" },
+                webCanvasLite: { supported: false, description: "Not supported; draws without caching" },
+                webWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.38.1" },
+                reactCanvas: { supported: false, description: "Not supported; draws without caching" },
+                reactCanvasLite: { supported: false, description: "Not supported; draws without caching" },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactNative: { supported: true, version: "0.5.13", description: "GPU Canvas required" },
+                flutter: { supported: true, version: "0.15.0-dev.4", description: "Rive Renderer only" },
+                apple: { supported: true, version: "6.27.0", description: "GPU Canvas required" },
+                android: { supported: true, version: "11.16.1", description: "GPU Canvas required" },
+                cpp: { supported: true, description: "GPU Canvas required" },
+                unity: { supported: true, version: "0.5.2-exp.9" },
+                unreal: { supported: true, version: "0.4.26" },
+            }
+        },
+        artboardFills: {
+            title: "Artboard Paint",
+            runtimes: {
+                webWebGL2: { supported: true, version: "2.49.1" },
+                webCanvas: { supported: false, description: "Not supported; the fill is not drawn" },
+                webCanvasLite: { supported: false, description: "Not supported; the fill is not drawn" },
+                webWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.38.1" },
+                reactCanvas: { supported: false, description: "Not supported; the fill is not drawn" },
+                reactCanvasLite: { supported: false, description: "Not supported; the fill is not drawn" },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactNative: { supported: true, partial: true, version: "0.5.13", description: "GPU Canvas required; iOS coming soon" },
+                flutter: { supported: true, version: "0.15.0-dev.4", description: "Rive Renderer only" },
+                apple: { supported: true, version: "6.30.0", description: "GPU Canvas required" },
+                android: { supported: true, version: "11.16.1", description: "GPU Canvas required" },
+                cpp: { supported: true, description: "GPU Canvas required" },
+                unity: { supported: true, version: "0.5.2-exp.9" },
+                unreal: { supported: true, version: "0.4.26-weekly_2026_10_17_hotfix" },
+            }
+        },
+        componentMeshes: {
+            title: "Mesh and N-Slice on Components",
+            runtimes: {
+                webWebGL2: { supported: true, version: "2.49.2" },
+                webCanvas: { supported: false, description: "Not supported; draws undeformed" },
+                webCanvasLite: { supported: false, description: "Not supported; draws undeformed" },
+                webWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.38.1" },
+                reactCanvas: { supported: false, description: "Not supported; draws undeformed" },
+                reactCanvasLite: { supported: false, description: "Not supported; draws undeformed" },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactNative: { supported: true, version: "0.5.13", description: "GPU Canvas required" },
+                flutter: { supported: true, version: "0.15.0-dev.4", description: "Rive Renderer only" },
+                apple: { supported: true, version: "6.29.0", description: "GPU Canvas required" },
+                android: { supported: true, version: "11.16.1", description: "GPU Canvas required" },
+                cpp: { supported: true, description: "GPU Canvas required" },
+                unity: { supported: true, version: "0.5.2-exp.9" },
+                unreal: { supported: true, version: "0.4.26-weekly_2026_10_10" },
+            }
+        },
+        imageFills: {
+            title: "Image Paint",
+            runtimes: {
+                webWebGL2: { supported: true, version: "2.50.0" },
+                webCanvas: { supported: true, version: "2.50.0" },
+                webCanvasLite: { supported: false, description: "Not supported" },
+                webWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.39.0" },
+                reactCanvas: { supported: true, version: "4.39.0" },
+                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactNative: { supported: true, version: "0.5.13" },
+                flutter: { supported: true, version: "0.15.0-dev.2", description: "Rive Renderer only" },
+                apple: { supported: true, version: "6.27.0" },
+                android: { supported: true, version: "11.16.3" },
+                cpp: { supported: true, description: "Supported" },
+                unity: { supported: true, version: "0.5.2-exp.9" },
+                unreal: { supported: true, version: "0.4.26" },
+            }
+        },
+        innerOuterStrokes: {
+            title: "Inner and Outer Strokes",
+            runtimes: {
+                webWebGL2: { supported: true, version: "2.49.1" },
+                webCanvas: { supported: true, version: "2.49.0" },
+                webCanvasLite: { supported: false, description: "Not supported" },
+                webWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.38.1" },
+                reactCanvas: { supported: true, version: "4.38.1" },
+                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactNative: { supported: true, version: "0.5.12" },
+                flutter: { supported: true, version: "0.15.0-dev.4", description: "Rive Renderer only" },
+                apple: { supported: true, version: "6.28.1" },
+                android: { supported: true, version: "11.16.0" },
+                cpp: { supported: true, description: "Supported" },
+                unity: { supported: true, version: "0.5.2-exp.7" },
+                unreal: { supported: true, version: "0.4.26-weekly_2026_10_03" },
+            }
+        },
+        angularGradients: {
+            title: "Angular Gradients",
+            runtimes: {
+                webWebGL2: { supported: true, version: "2.45.1" },
+                webCanvas: { supported: true, version: "2.49.0" },
+                webCanvasLite: { supported: true, version: "2.49.0" },
+                webWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.37.1" },
+                reactCanvas: { supported: true, version: "4.38.1" },
+                reactCanvasLite: { supported: true, version: "4.38.1" },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactNative: { supported: true, version: "0.5.12" },
+                flutter: { supported: true, version: "0.15.0-dev.4", description: "Rive Renderer only" },
+                apple: { supported: true, version: "6.29.0" },
+                android: { supported: true, version: "11.15.0" },
+                cpp: { supported: true, description: "Supported" },
+                unity: { supported: true, version: "0.5.2-exp.6" },
+                unreal: { supported: true, version: "0.4.26-weekly_2026_10_31" },
+            }
+        },
+        additiveStrength: {
+            title: "Additive Blending",
+            runtimes: {
+                webWebGL2: { supported: true, version: "2.49.1" },
+                webCanvas: { supported: true, partial: true, version: "2.49.2", description: "Any strength above 0% draws at 100%" },
+                webCanvasLite: { supported: true, partial: true, version: "2.49.2", description: "Any strength above 0% draws at 100%" },
+                webWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.38.1" },
+                reactCanvas: { supported: true, partial: true, version: "4.38.1", description: "Any strength above 0% draws at 100%" },
+                reactCanvasLite: { supported: true, partial: true, version: "4.38.1", description: "Any strength above 0% draws at 100%" },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactNative: { supported: true, version: "0.5.13" },
+                flutter: { supported: true, version: "0.15.0-dev.3", description: "Rive Renderer only" },
+                apple: { supported: true, version: "6.28.0" },
+                android: { supported: true, version: "11.16.1" },
+                cpp: { supported: true, description: "Supported" },
+                unity: { supported: true, version: "0.5.2-exp.9" },
+                unreal: { supported: true, version: "0.4.26-weekly_2026_09_26" },
+            }
+        },
         gamepad: {
             title: "Gamepad",
             runtimes: {
-                webCanvas: { supported: false, description: "Coming soon" },
-                webCanvasLite: { supported: false, description: "Coming soon" },
-                webWebGL: { supported: false, description: "Coming soon" },
-                webWebGL2: { supported: false, description: "Coming soon" },
-                reactCanvas: { supported: false, description: "Coming soon" },
-                reactCanvasLite: { supported: false, description: "Coming soon" },
-                reactWebGL: { supported: false, description: "Coming soon" },
-                reactWebGL2: { supported: false, description: "Coming soon" },
+                webCanvas: { supported: true, version: "2.48.0+" },
+                webCanvasLite: { supported: true, version: "2.48.0+" },
+                webWebGL: { supported: false, description: "Not supported" },
+                webWebGL2: { supported: true, version: "2.48.0+" },
+                reactCanvas: { supported: true, version: "4.38.0+" },
+                reactCanvasLite: { supported: true, version: "4.38.0+" },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.38.0+" },
                 reactNative: { supported: false, description: "Coming soon" },
                 reactNativeLegacy: { supported: false, description: "Coming soon" },
                 flutter: { supported: false, description: "Coming soon" },
@@ -113,39 +274,39 @@ export const FeatureSupportGroup = ({
         textInput: {
             title: "Text Input",
             runtimes: {
-                webCanvas: { supported: false, description: "Coming soon" },
-                webCanvasLite: { supported: false, description: "Not supported" },
-                webWebGL: { supported: false, description: "Coming soon" },
-                webWebGL2: { supported: false, description: "Coming soon" },
-                reactCanvas: { supported: false, description: "Coming soon" },
-                reactCanvasLite: { supported: false, description: "Not supported" },
-                reactWebGL: { supported: false, description: "Coming soon" },
-                reactWebGL2: { supported: false, description: "Coming soon" },
+                webCanvas: { supported: true, version: "2.44.0" },
+                webCanvasLite: { supported: false, na: true },
+                webWebGL: { supported: false, description: "Not supported" },
+                webWebGL2: { supported: true, version: "2.44.0" },
+                reactCanvas: { supported: true, version: "4.36.0" },
+                reactCanvasLite: { supported: false, na: true },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.36.0" },
                 reactNative: { supported: false, description: "Coming soon" },
                 reactNativeLegacy: { supported: false, description: "Coming soon" },
-                flutter: { supported: false, description: "Coming soon" },
+                flutter: { supported: true, version: "0.15.0-dev.3" },
                 apple: { supported: false, description: "Coming soon" },
                 android: { supported: false, description: "Coming soon" },
-                cpp: { supported: false, description: "Coming soon" },
+                cpp: { supported: true, description: "Supported" },
                 unity: { supported: false, description: "Coming soon" },
-                unreal: { supported: false, description: "Coming soon" }
+                unreal: { supported: true, version: "0.4.26" }
             }
         },
         focus: {
             title: "Focus",
             runtimes: {
-                webCanvas: { supported: true, version: "2.43.1" },
-                webCanvasLite: { supported: false, description: "2.43.1" },
+                webCanvas: { supported: true, version: "2.44.0+" },
+                webCanvasLite: { supported: true, version: "2.44.0+" },
                 webWebGL: { supported: false, description: "Not supported" },
-                webWebGL2: { supported: true, version: "2.43.1" },
-                reactCanvas: { supported: true, version: "4.35.0" },
-                reactCanvasLite: { supported: false, description: "4.35.0" },
+                webWebGL2: { supported: true, version: "2.44.0+" },
+                reactCanvas: { supported: true, version: "4.36.0+" },
+                reactCanvasLite: { supported: true, version: "4.36.0+" },
                 reactWebGL: { supported: false, description: "Not supported" },
-                reactWebGL2: { supported: true, version: "4.35.0" },
+                reactWebGL2: { supported: true, version: "4.36.0+" },
                 reactNative: { supported: false, description: "Coming soon" },
                 reactNativeLegacy: { supported: false, description: "Coming soon" },
-                flutter: { supported: false, description: "Coming soon" },
-                apple: { supported: false, description: "Coming soon" },
+                flutter: { supported: true, version: "0.15.0-dev.3" },
+                apple: { supported: true, partial: true, version: "6.30.0", description: "Swift Concurrency API. Native navigation varies by platform" },
                 android: { supported: false, description: "Coming soon" },
                 cpp: { supported: true, description: "Supported" },
                 unity: { supported: false, description: "Coming soon" },
@@ -163,7 +324,7 @@ export const FeatureSupportGroup = ({
                 reactCanvasLite: { supported: true, version: "4.25.0+" },
                 reactWebGL: { supported: true, version: "4.25.0+" },
                 reactWebGL2: { supported: true, version: "4.25.0+" },
-                reactNative: { supported: true, version: "9.8.1+" },
+                reactNative: { supported: true, version: "0.3.1+" },
                 reactNativeLegacy: { supported: false, description: "Not supported" },
                 flutter: { supported: true, version: "0.14.1+" },
                 apple: { supported: true, version: "6.16.0+" },
@@ -176,21 +337,21 @@ export const FeatureSupportGroup = ({
         gpuCanvas: {
             title: "GPU Canvas",
             runtimes: {
-                webCanvas: { supported: false, description: "NA" },
-                webCanvasLite: { supported: false, description: "NA" },
+                webCanvas: { supported: false, na: true },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: false, description: "Not supported" },
                 webWebGL2: { supported: true, version: "2.42.0+" },
-                reactCanvas: { supported: false, description: "NA" },
-                reactCanvasLite: { supported: false, description: "NA" },
+                reactCanvas: { supported: false, na: true },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: false, description: "Not supported" },
                 reactWebGL2: { supported: true, version: "4.34.0+" },
-                reactNative: { supported: false, description: "Coming soon" },
+                reactNative: { supported: true, version: "0.5.7+", description: "iOS also supported from 0.5.3" },
                 reactNativeLegacy: { supported: false, description: "Not supported" },
                 flutter: { supported: true, version: "0.15.0-dev.1" },
                 apple: { supported: true, version: "6.25.0" },
-                android: { supported: false, description: "Coming soon" },
+                android: { supported: true, version: "11.14.2+" },
                 cpp: { supported: true, description: "Supported" },
-                unity: { supported: false, description: "Coming soon" },
+                unity: { supported: true, version: "0.5.2-exp.8" },
                 unreal: { supported: true, version: "0.4.26" }
             }
         },
@@ -219,18 +380,18 @@ export const FeatureSupportGroup = ({
             title: "Data Binding Fonts",
             runtimes: {
                 webCanvas: { supported: true, version: "2.39.2+" },
-                webCanvasLite: { supported: false, description: "NA" },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: false, description: "Not supported" },
                 webWebGL2: { supported: true, version: "2.39.2+" },
                 reactCanvas: { supported: true, version: "4.31.0+" },
-                reactCanvasLite: { supported: false, description: "NA" },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: false, description: "Not supported" },
                 reactWebGL2: { supported: true, version: "4.31.0+" },
                 reactNative: { supported: false, description: "Coming soon" },
                 reactNativeLegacy: { supported: false, description: "Not supported" },
                 flutter: { supported: false, description: "Coming soon" },
                 apple: { supported: true, version: "6.28.0+" },
-                android: { supported: false, description: "Coming soon" },
+                android: { supported: true, version: "11.13.0+" },
                 cpp: { supported: true, description: "Supported" },
                 unity: { supported: true, version: "0.4.5-canary.36+" },
                 unreal: { supported: false, description: "Coming soon" }
@@ -247,7 +408,7 @@ export const FeatureSupportGroup = ({
                 reactCanvasLite: { supported: true, version: "4.30.0+" },
                 reactWebGL: { supported: false, description: "Not supported" },
                 reactWebGL2: { supported: true, version: "4.30.0+" },
-                reactNative: { supported: false, description: "Coming soon" },
+                reactNative: { supported: true, version: "0.5.0+", description: "iOS only" },
                 reactNativeLegacy: { supported: false, description: "Not supported" },
                 flutter: { supported: true, version: "0.15.0" },
                 apple: { supported: true, version: "6.21.0" },
@@ -257,15 +418,36 @@ export const FeatureSupportGroup = ({
                 unreal: { supported: false, description: "Not yet supported" }
             }
         },
+        animaScript: {
+            title: "AnimaScript",
+            runtimes: {
+                webCanvas: { supported: true, version: "2.44.1+" },
+                webCanvasLite: { supported: false, na: true },
+                webWebGL: { supported: false, description: "Not supported" },
+                webWebGL2: { supported: true, version: "2.44.1+" },
+                reactCanvas: { supported: true, version: "4.37.0+" },
+                reactCanvasLite: { supported: false, na: true },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.37.0+" },
+                reactNative: { supported: false, description: "Not yet supported" },
+                reactNativeLegacy: { supported: false, description: "Not supported" },
+                flutter: { supported: false, description: "Not yet supported" },
+                apple: { supported: false, description: "Not yet supported" },
+                android: { supported: false, description: "Not yet supported" },
+                cpp: { supported: true, version: "runtime-v0.1.536+" },
+                unity: { supported: false, description: "Not yet supported" },
+                unreal: { supported: false, description: "Not yet supported" }
+            }
+        },
         scripting: {
             title: "Scripting",
             runtimes: {
                 webCanvas: { supported: true, version: "2.34.0+" },
-                webCanvasLite: { supported: false, description: "Not supported" },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: true, version: "2.34.0+" },
                 webWebGL2: { supported: true, version: "2.34.0+" },
                 reactCanvas: { supported: true, version: "4.26.0+" },
-                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: true, version: "4.26.0+" },
                 reactWebGL2: { supported: true, version: "4.26.0+" },
                 reactNative: { supported: true, version: "0.1.5+" },
@@ -303,11 +485,11 @@ export const FeatureSupportGroup = ({
             title: "Right to Left Layouts & Text",
             runtimes: {
                 webCanvas: { supported: true, version: "2.26.7+" },
-                webCanvasLite: { supported: false, description: "Not supported" },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: true, version: "2.26.7+" },
                 webWebGL2: { supported: true, version: "2.26.7+" },
                 reactCanvas: { supported: true, version: "4.18.6+" },
-                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: true, version: "4.18.6+" },
                 reactWebGL2: { supported: true, version: "4.18.6+" },
                 reactNative: { supported: true, version: "0.1.4+" },
@@ -324,11 +506,11 @@ export const FeatureSupportGroup = ({
             title: "Text Follow Path",
             runtimes: {
                 webCanvas: { supported: true, version: "2.26.7+" },
-                webCanvasLite: { supported: false, description: "Not supported" },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: true, version: "2.26.7+" },
                 webWebGL2: { supported: true, version: "2.26.7+" },
                 reactCanvas: { supported: true, version: "4.18.6+" },
-                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: true, version: "4.18.6+" },
                 reactWebGL2: { supported: true, version: "4.18.6+" },
                 reactNative: { supported: true, version: "0.1.4+" },
@@ -366,12 +548,12 @@ export const FeatureSupportGroup = ({
             title: "Vector Feathering",
             runtimes: {
                 webWebGL2: { supported: true, version: "2.26.0+" },
-                webCanvas: { supported: false, description: "Not supported" },
-                webCanvasLite: { supported: false, description: "Not supported" },
+                webCanvas: { supported: true, partial: true, version: "2.44.1+", description: "No dithering" },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: false, description: "Not supported" },
                 reactWebGL2: { supported: true, version: "4.18.0+" },
-                reactCanvas: { supported: false, description: "Not supported" },
-                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactCanvas: { supported: true, partial: true, version: "4.37.0+", description: "No dithering" },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: false, description: "Not supported" },
                 reactNative: { supported: true, version: "0.1.4+" },
                 reactNativeLegacy: { supported: true, version: "9.0.0+" },
@@ -409,10 +591,10 @@ export const FeatureSupportGroup = ({
             runtimes: {
                 webWebGL2: { supported: true, version: "2.23.3+" },
                 webCanvas: { supported: true, version: "2.23.3+" },
-                webCanvasLite: { supported: false, description: "Not supported" },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: true, version: "2.23.3+" },
                 reactCanvas: { supported: true, version: "4.16.0+" },
-                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: true, version: "4.16.0+" },
                 reactWebGL2: { supported: true, version: "4.16.0+" },
                 reactNative: { supported: true, version: "0.1.4+" },
@@ -429,11 +611,11 @@ export const FeatureSupportGroup = ({
             title: "Fallback Fonts",
             runtimes: {
                 webCanvas: { supported: true, version: "2.37.1+" },
-                webCanvasLite: { supported: false, description: "Not supported" },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: false, description: "Not supported" },
                 webWebGL2: { supported: true, version: "2.37.1+" },
                 reactCanvas: { supported: true, version: "4.28.0+" },
-                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: false, description: "Not supported" },
                 reactWebGL2: { supported: true, version: "4.28.0+" },
                 reactNative: { supported: true, version: "0.2.7+" },
@@ -450,14 +632,14 @@ export const FeatureSupportGroup = ({
             title: "Nested Text (deprecated)",
             runtimes: {
                 webCanvas: { supported: true, version: "2.21.0+" },
-                webCanvasLite: { supported: false, description: "Not supported" },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: true, version: "2.21.0+" },
                 webWebGL2: { supported: true, version: "2.11.0+" },
                 reactCanvas: { supported: true, version: "4.14.0+" },
-                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: true, version: "4.14.0+" },
                 reactWebGL2: { supported: true, version: "4.14.0+" },
-                reactNative: { supported: true, version: "0.1.4+" },
+                reactNative: { supported: false, description: "Supported in 0.1.4–0.4.x; removed in 0.5.0+" },
                 reactNativeLegacy: { supported: true, version: "5.8.2+" },
                 flutter: { supported: true, version: "0.13.7+" },
                 apple: { supported: true, version: "6.1.0+" },
@@ -467,36 +649,15 @@ export const FeatureSupportGroup = ({
                 unreal: { supported: true, version: "0.1.14+" }
             }
         },
-        randomization: {
-            title: "Randomization",
-            runtimes: {
-                webCanvas: { supported: true, version: "2.15.6+" },
-                webCanvasLite: { supported: true, version: "2.15.6+" },
-                webWebGL: { supported: true, version: "2.15.6+" },
-                webWebGL2: { supported: true, version: "2.15.6+" },
-                reactCanvas: { supported: true, version: "4.9.5+" },
-                reactCanvasLite: { supported: true, version: "4.9.5+" },
-                reactWebGL: { supported: true, version: "4.9.5+" },
-                reactWebGL2: { supported: true, version: "4.9.5+" },
-                reactNative: { supported: true, version: "0.1.4+" },
-                reactNativeLegacy: { supported: true, version: "7.0.3+" },
-                flutter: { supported: true, version: "0.13.4+" },
-                apple: { supported: true, version: "5.11.5+" },
-                android: { supported: true, version: "9.3.5+" },
-                cpp: { supported: true, description: "Supported" },
-                unity: { supported: true, description: "Supported" },
-                unreal: { supported: true, description: "Supported" }
-            }
-        },
         audio: {
             title: "Audio",
             runtimes: {
                 webCanvas: { supported: true, version: "2.15.6+" },
-                webCanvasLite: { supported: false, description: "Not supported" },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: true, version: "2.15.6+" },
                 webWebGL2: { supported: true, version: "2.15.6+" },
                 reactCanvas: { supported: true, version: "4.9.5+" },
-                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: true, version: "4.9.5+" },
                 reactWebGL2: { supported: true, version: "4.9.5+" },
                 reactNative: { supported: true, version: "0.1.4+" },
@@ -541,7 +702,7 @@ export const FeatureSupportGroup = ({
                 reactCanvasLite: { supported: true, version: "4.3.3+" },
                 reactWebGL: { supported: true, version: "4.3.3+" },
                 reactWebGL2: { supported: true, version: "4.3.3+" },
-                reactNative: { supported: true, version: "0.1.4+" },
+                reactNative: { supported: false, description: "Supported in 0.1.4–0.4.x; removed in 0.5.0+" },
                 reactNativeLegacy: { supported: true, version: "6.1.0+" },
                 flutter: { supported: true, version: "0.11.17+" },
                 apple: { supported: true, version: "5.3.1+" },
@@ -555,11 +716,11 @@ export const FeatureSupportGroup = ({
             title: "Text",
             runtimes: {
                 webCanvas: { supported: true, version: "2.1.3+" },
-                webCanvasLite: { supported: false, description: "Not supported" },
+                webCanvasLite: { supported: false, na: true },
                 webWebGL: { supported: true, version: "2.1.3+" },
                 webWebGL2: { supported: true, version: "2.11.0+" },
                 reactCanvas: { supported: true, version: "4.1.3+" },
-                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactCanvasLite: { supported: false, na: true },
                 reactWebGL: { supported: true, version: "4.1.3+" },
                 reactWebGL2: { supported: true, version: "4.1.3+" },
                 reactNative: { supported: true, version: "0.1.4+" },
@@ -567,174 +728,6 @@ export const FeatureSupportGroup = ({
                 flutter: { supported: true, version: "0.11.14+" },
                 apple: { supported: true, version: "5.1.5+" },
                 android: { supported: true, version: "8.1.3+" },
-                cpp: { supported: true, description: "Supported" },
-                unity: { supported: true, description: "Supported" },
-                unreal: { supported: true, description: "Supported" }
-            }
-        },
-        followPath: {
-            title: "Follow Path",
-            runtimes: {
-                webCanvas: { supported: true, version: "1.2.4+" },
-                webCanvasLite: { supported: true, version: "1.2.4+" },
-                webWebGL: { supported: true, version: "1.2.4+" },
-                webWebGL2: { supported: true, version: "2.11.0+" },
-                reactCanvas: { supported: true, version: "3.0.55+" },
-                reactCanvasLite: { supported: true, version: "3.0.55+" },
-                reactWebGL: { supported: true, version: "3.0.55+" },
-                reactWebGL2: { supported: true, version: "3.0.55+" },
-                reactNative: { supported: true, version: "0.1.4+" },
-                reactNativeLegacy: { supported: true, version: "5.0.0+" },
-                flutter: { supported: true, version: "0.11.6+" },
-                apple: { supported: true, version: "4.0.5+" },
-                android: { supported: true, version: "6.0.1+" },
-                cpp: { supported: true, description: "Supported" },
-                unity: { supported: true, description: "Supported" },
-                unreal: { supported: true, description: "Supported" }
-            }
-        },
-        interpolationOnStates: {
-            title: "Interpolation on States",
-            runtimes: {
-                webCanvas: { supported: true, version: "1.2.1+" },
-                webCanvasLite: { supported: true, version: "1.2.1+" },
-                webWebGL: { supported: true, version: "1.2.1+" },
-                webWebGL2: { supported: true, version: "2.11.0+" },
-                reactCanvas: { supported: true, version: "3.0.54+" },
-                reactCanvasLite: { supported: true, version: "3.0.54+" },
-                reactWebGL: { supported: true, version: "3.0.54+" },
-                reactWebGL2: { supported: true, version: "3.0.54+" },
-                reactNative: { supported: true, version: "0.1.4+" },
-                reactNativeLegacy: { supported: true, version: "4.1.2+" },
-                flutter: { supported: true, version: "0.11.4+" },
-                apple: { supported: true, version: "4.0.4+" },
-                android: { supported: true, version: "5.1.5+" },
-                cpp: { supported: true, description: "Supported" },
-                unity: { supported: true, description: "Supported" },
-                unreal: { supported: true, description: "Supported" }
-            }
-        },
-        joysticks: {
-            title: "Joysticks",
-            runtimes: {
-                webCanvas: { supported: true, version: "1.1.9+" },
-                webCanvasLite: { supported: true, version: "1.1.9+" },
-                webWebGL: { supported: true, version: "1.1.9+" },
-                webWebGL2: { supported: true, version: "2.11.0+" },
-                reactCanvas: { supported: true, version: "3.0.49+" },
-                reactCanvasLite: { supported: true, version: "3.0.49+" },
-                reactWebGL: { supported: true, version: "3.0.49+" },
-                reactWebGL2: { supported: true, version: "3.0.49+" },
-                reactNative: { supported: true, version: "0.1.4+" },
-                reactNativeLegacy: { supported: true, version: "4.1.0+" },
-                flutter: { supported: true, version: "0.11.1+" },
-                apple: { supported: true, version: "4.0.1+" },
-                android: { supported: true, version: "5.0.0+" },
-                cpp: { supported: true, description: "Supported" },
-                unity: { supported: true, description: "Supported" },
-                unreal: { supported: true, description: "Supported" }
-            }
-        },
-        solos: {
-            title: "Solos",
-            runtimes: {
-                webCanvas: { supported: true, version: "1.1.2+" },
-                webCanvasLite: { supported: true, version: "1.1.2+" },
-                webWebGL: { supported: true, version: "1.1.2+" },
-                webWebGL2: { supported: true, version: "2.11.0+" },
-                reactCanvas: { supported: true, version: "3.0.42+" },
-                reactCanvasLite: { supported: true, version: "3.0.42+" },
-                reactWebGL: { supported: true, version: "3.0.42+" },
-                reactWebGL2: { supported: true, version: "3.0.42+" },
-                reactNative: { supported: true, version: "0.1.4+" },
-                reactNativeLegacy: { supported: true, version: "4.0.4+" },
-                flutter: { supported: true, version: "0.10.4+" },
-                apple: { supported: true, version: "3.1.9+" },
-                android: { supported: true, version: "4.4.0+" },
-                cpp: { supported: true, description: "Supported" },
-                unity: { supported: true, description: "Supported" },
-                unreal: { supported: true, description: "Supported" }
-            }
-        },
-        speedOnStates: {
-            title: "Speed on States",
-            runtimes: {
-                webCanvas: { supported: true, version: "1.0.102+" },
-                webCanvasLite: { supported: true, version: "1.0.102+" },
-                webWebGL: { supported: true, version: "1.0.98+" },
-                webWebGL2: { supported: true, version: "2.11.0+" },
-                reactCanvas: { supported: true, version: "3.0.38+" },
-                reactCanvasLite: { supported: true, version: "3.0.38+" },
-                reactWebGL: { supported: true, version: "3.0.38+" },
-                reactWebGL2: { supported: true, version: "3.0.38+" },
-                reactNative: { supported: true, version: "0.1.4+" },
-                reactNativeLegacy: { supported: true, version: "4.0.1+" },
-                flutter: { supported: true, version: "0.10.3+" },
-                apple: { supported: true, version: "3.1.7+" },
-                android: { supported: true, version: "4.2.7+" },
-                cpp: { supported: true, description: "Supported" },
-                unity: { supported: true, description: "Supported" },
-                unreal: { supported: true, description: "Supported" }
-            }
-        },
-        graphEditor: {
-            title: "Graph Editor",
-            runtimes: {
-                webCanvas: { supported: true, version: "1.0.97+" },
-                webCanvasLite: { supported: true, version: "1.0.97+" },
-                webWebGL: { supported: true, version: "1.0.93+" },
-                webWebGL2: { supported: true, version: "2.11.0+" },
-                reactCanvas: { supported: true, version: "3.0.34+" },
-                reactCanvasLite: { supported: true, version: "3.0.34+" },
-                reactWebGL: { supported: true, version: "3.0.34+" },
-                reactWebGL2: { supported: true, version: "3.0.34+" },
-                reactNative: { supported: true, version: "0.1.4+" },
-                reactNativeLegacy: { supported: true, version: "4.0.1+" },
-                flutter: { supported: true, version: "0.10.0+" },
-                apple: { supported: true, version: "3.1.3+" },
-                android: { supported: true, version: "4.2.2+" },
-                cpp: { supported: true, description: "Supported" },
-                unity: { supported: true, description: "Supported" },
-                unreal: { supported: true, description: "Supported" }
-            }
-        },
-        listeners: {
-            title: "Listeners",
-            runtimes: {
-                webCanvas: { supported: true, version: "1.0.65+" },
-                webCanvasLite: { supported: true, version: "1.0.65+" },
-                webWebGL: { supported: true, version: "1.0.62+" },
-                webWebGL2: { supported: true, version: "2.11.0+" },
-                reactCanvas: { supported: true, version: "3.0.6+" },
-                reactCanvasLite: { supported: true, version: "3.0.6+" },
-                reactWebGL: { supported: true, version: "3.0.6+" },
-                reactWebGL2: { supported: true, version: "3.0.6+" },
-                reactNative: { supported: true, version: "0.1.4+" },
-                reactNativeLegacy: { supported: true, version: "3.0.38+" },
-                flutter: { supported: true, version: "0.9.0+" },
-                apple: { supported: true, version: "2.0.21+" },
-                android: { supported: true, version: "3.0.8+" },
-                cpp: { supported: true, description: "Supported" },
-                unity: { supported: true, description: "Supported" },
-                unreal: { supported: true, description: "Supported" }
-            }
-        },
-        meshDeformation: {
-            title: "Mesh Deformation",
-            runtimes: {
-                webCanvas: { supported: true, version: "1.0.47+" },
-                webCanvasLite: { supported: true, version: "1.0.47+" },
-                webWebGL: { supported: true, version: "1.0.44+" },
-                webWebGL2: { supported: true, version: "2.11.0+" },
-                reactCanvas: { supported: true, version: "3.0.1+" },
-                reactCanvasLite: { supported: true, version: "3.0.1+" },
-                reactWebGL: { supported: true, version: "3.0.1+" },
-                reactWebGL2: { supported: true, version: "3.0.1+" },
-                reactNative: { supported: true, version: "0.1.4+" },
-                reactNativeLegacy: { supported: true, version: "2.1.37+" },
-                flutter: { supported: true, version: "0.8.4+" },
-                apple: { supported: true, version: "1.0.18+" },
-                android: { supported: true, version: "2.0.24+" },
                 cpp: { supported: true, description: "Supported" },
                 unity: { supported: true, description: "Supported" },
                 unreal: { supported: true, description: "Supported" }
@@ -760,33 +753,47 @@ export const FeatureSupportGroup = ({
                 unity: { supported: true, description: "Supported" },
                 unreal: { supported: false, description: "Not yet supported" }
             }
-        },
-        rasterAssets: {
-            title: "Raster Assets",
-            runtimes: {
-                webCanvas: { supported: true, version: "1.0.2+" },
-                webCanvasLite: { supported: true, version: "1.0.2+" },
-                webWebGL: { supported: true, version: "1.0.2+" },
-                webWebGL2: { supported: true, version: "2.11.0+" },
-                reactCanvas: { supported: true, version: "0.0.28+" },
-                reactCanvasLite: { supported: true, version: "0.0.28+" },
-                reactWebGL: { supported: true, version: "0.0.28+" },
-                reactWebGL2: { supported: true, version: "0.0.28+" },
-                reactNative: { supported: true, version: "0.1.4+" },
-                reactNativeLegacy: { supported: true, version: "2.1.36+" },
-                flutter: { supported: true, version: "0.8.1+" },
-                apple: { supported: true, version: "1.0.1+" },
-                android: { supported: true, version: "2.0.5+" },
-                cpp: { supported: true, description: "Supported" },
-                unity: { supported: true, description: "Supported" },
-                unreal: { supported: true, description: "Supported" }
-            }
         }
     }
 
-    if (runtime) {
+    // Renders a single version cell. Shared by both table layouts.
+    // Set `partial: true` (with a description of the limitation) for features
+    // that are supported with caveats; they show a yellow icon instead of a check.
+    const renderSupportCell = (support) => {
+        if (!support) {
+            return <td>Unknown</td>
+        }
+        const { supported, partial, version, na } = support
+        const description = na ? "NA" : support.description
+        const icon = partial ? '🟡 ' : supported ? '✅ ' : ''
+        if (version) {
+            return (
+                <td data-numeric="true">
+                    {icon}
+                    <code>{version.endsWith('+') ? version : `${version}+`}</code>
+                    {description && ` (${description})`}
+                </td>
+            )
+        }
         return (
-            <Accordion title={runtimeTitles[runtime]} defaultOpen={defaultOpen}>
+            <td>
+                {icon}
+                {description}
+            </td>
+        )
+    }
+
+    if (runtime) {
+        // `runtime` can be a single key or an array of keys. An array renders one
+        // version column per runtime, e.g. runtime={["webWebGL2", "webCanvas"]} title="Web".
+        const runtimeKeys = Array.isArray(runtime) ? runtime : [runtime]
+        const isMultiRuntime = runtimeKeys.length > 1
+        const accordionTitle = title || runtimeTitles[runtimeKeys[0]]
+        // Drop the platform prefix in column headers ("Web - Canvas" -> "Canvas")
+        const columnTitle = (runtimeKey) => runtimeTitles[runtimeKey].split(' - ').pop()
+
+        return (
+            <Accordion title={accordionTitle} defaultOpen={defaultOpen}>
                  {children}
                 <div
                     data-table-wrapper="true"
@@ -800,12 +807,16 @@ export const FeatureSupportGroup = ({
                         >
                             <thead className="w-full">
                                 <tr>
-                                    <th className="w-2/3">
+                                    <th className={isMultiRuntime ? undefined : "w-2/3"}>
                                         <strong>Feature</strong>
                                     </th>
-                                    <th className="w-1/3">
-                                        <strong>Version</strong>
-                                    </th>
+                                    {
+                                        runtimeKeys.map((runtimeKey) => (
+                                            <th className={isMultiRuntime ? undefined : "w-1/3"}>
+                                                <strong>{isMultiRuntime ? columnTitle(runtimeKey) : 'Version'}</strong>
+                                            </th>
+                                        ))
+                                    }
                                 </tr>
                             </thead>
                             <tbody>
@@ -813,39 +824,10 @@ export const FeatureSupportGroup = ({
                                 {
                                     featuresInOrder.map((featureKey) => {
                                         const currentFeature = features[featureKey]
-                                        const runtimeFeatureSupport = currentFeature.runtimes[runtime]
-                                        console.log(runtimeFeatureSupport)
-
-                                        if (!runtimeFeatureSupport) {
-                                            return (
-                                                <tr>
-                                                    <td>{currentFeature.title}</td>
-                                                    <td>Unknown</td>
-                                                </tr>
-                                            )
-                                        }
-
-                                        const { supported, version, description } = runtimeFeatureSupport
-
                                         return (
                                             <tr>
                                                 <td>{currentFeature.title}</td>
-                                                {
-                                                    version && !description && (
-                                                        <td data-numeric="true">
-                                                            {supported && '✅ '}
-                                                            <code>{version.endsWith('+') ? version : `${version}+`}</code>
-                                                        </td>
-                                                    )
-                                                }
-                                                {
-                                                    description && !version && (
-                                                        <td>
-                                                            {supported && '✅ '}
-                                                            {description}
-                                                        </td>
-                                                    )
-                                                }
+                                                {runtimeKeys.map((runtimeKey) => renderSupportCell(currentFeature.runtimes[runtimeKey]))}
                                             </tr>
                                         )
                                     })
@@ -861,8 +843,8 @@ export const FeatureSupportGroup = ({
 
     const currentFeature = features[feature]
     const allSupported = Object.entries(currentFeature.runtimes)
-        .filter(([runtimeKey]) => !legacyRuntimes.includes(runtimeKey))
-        .every(([, runtimeSupport]) => runtimeSupport.supported === true)
+        .filter(([runtimeKey, runtimeSupport]) => !legacyRuntimes.includes(runtimeKey) && !runtimeSupport.na)
+        .every(([, runtimeSupport]) => runtimeSupport.supported === true && !runtimeSupport.partial)
     const statusEmoji = allSupported ? '✅' : '🟡'
     const titleWithEmoji = `${statusEmoji} ${currentFeature.title}`
 
@@ -892,35 +874,10 @@ export const FeatureSupportGroup = ({
                         <tbody>
                             {
                                 runtimesInOrder.map((runtimeKey) => {
-                                    const currentRuntime = currentFeature.runtimes[runtimeKey]
-                                    if (!currentRuntime) {
-                                        return (
-                                            <tr>
-                                                <td>{runtimeTitles[runtimeKey]}</td>
-                                                <td>Unknown</td>
-                                            </tr>
-                                        )
-                                    }
-                                    const { supported, version, description } = currentFeature.runtimes[runtimeKey]
                                     return (
                                         <tr>
                                             <td>{runtimeTitles[runtimeKey]}</td>
-                                            {
-                                                version && !description && (
-                                                    <td data-numeric="true">
-                                                        {supported && '✅ '}
-                                                        <code>{version.endsWith('+') ? version : `${version}+`}</code>
-                                                    </td>
-                                                )
-                                            }
-                                            {
-                                                description && !version && (
-                                                    <td>
-                                                        {supported && '✅ '}
-                                                        {description}
-                                                    </td>
-                                                )
-                                            }
+                                            {renderSupportCell(currentFeature.runtimes[runtimeKey])}
                                         </tr>
                                     )
                                 })

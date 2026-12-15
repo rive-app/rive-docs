@@ -35,18 +35,27 @@ If you still see setup errors, follow [Rive Native troubleshooting](/runtimes/fl
 
 If you see an error like `LateInitializationError: Field 'makeFlutterFactory' has not been initialized`, make sure you initialize Rive before showing any Rive widgets.
 
-Call `await RiveNative.init()` early (for example in `main()`), before creating or using `Factory.flutter`/`Factory.rive`.
+Call `RiveNative.init()` early (for example in `main()`), before creating or using `Factory.flutter`/`Factory.rive`.
 
-```dart
-import 'package:flutter/widgets.dart';
-import 'package:rive/rive.dart';
+<Tabs>
+  <Tab title="0.14.x">
+    ```dart
+    import 'package:flutter/widgets.dart';
+    import 'package:rive/rive.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await RiveNative.init();
-  runApp(const MyApp());
-}
-```
+    Future<void> main() async {
+      WidgetsFlutterBinding.ensureInitialized();
+      await RiveNative.init();
+      runApp(const MyApp());
+    }
+    ```
+  </Tab>
+  <Tab title="0.15.0 and later">
+    Call `init()` the same way and handle its result. See [Initializing Rive](/runtimes/flutter/flutter#initializing-rive).
+
+    Loading a file after a failed `init()` throws a `StateError` with the `RiveNativeInitFailed` `message`, not this error. On web, calling `Factory.flutter` methods such as `decodeImage()` directly before `init()` has succeeded can still throw a `LateInitializationError` naming this field or another one.
+  </Tab>
+</Tabs>
 
 ## "Too many active WebGL contexts" warnings on web
 
@@ -69,8 +78,12 @@ This gives you 16KB page support and flexibility to control the NDK used for fut
 
 For additional context, see [rive-flutter issue #479](https://github.com/rive-app/rive-flutter/issues/479).
 
-## Why do I get `Failed to lookup symbol` in iOS release builds with SPM?
+## Why do I get `Failed to lookup symbol` in archived builds with Swift Package Manager?
 
-If an IPA build reports `Failed to lookup symbol` errors, Xcode may be stripping some required global symbols.
+iOS and macOS apps that use Swift Package Manager can fail to load Rive files once Xcode archives them for TestFlight, the App Store or distribution. The error names `loadRiveFile`, `init` or `makeFlutterFactory`. Archiving strips symbols that Rive looks up at runtime.
 
-In Xcode, select the **Runner** target, open **Build Settings** > **Strip Style**, and change **All Symbols** to **Non-Global Symbols**.
+From `rive` `0.15.0`, archived apps load Rive files without extra setup.
+
+On earlier versions, select the **Runner** target in Xcode, open **Build Settings** > **Strip Style**, and change **All Symbols** to **Non-Global Symbols**.
+
+For additional context, see rive-flutter issues [#617](https://github.com/rive-app/rive-flutter/issues/617) and [#641](https://github.com/rive-app/rive-flutter/issues/641).

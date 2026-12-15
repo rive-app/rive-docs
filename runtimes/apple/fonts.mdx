@@ -12,63 +12,129 @@ For more information, see [Loading Assets](/runtimes/apple/loading-assets).
 
 <fallbackFonts />
 
-<Note>
-  On iOS, font sizes specified for fallback fonts are ignored. Instead, the platform selects system fonts that best match the styling and animation of the text run at runtime.
-</Note>
-
-As of v6.1, on iOS and macOS, various options for fallbacks can be used. The Apple runtime provides helpers for selecting system fonts based on requested styling. Additionally, UIFonts / NSFonts can be used directly.
+On iOS and macOS, set `Rive.fontFallback` to choose how Rive finds fonts for missing glyphs. The policy applies to every Rive view in your app, including views created with the legacy APIs.
 
 <Note>
-A default system font of regular weight and width will be used if no fallbacks have been registered.
+  Fallback fonts are drawn at the text run's size. Any size set on a fallback font is ignored.
 </Note>
-```swift
-// Early in your app lifecycle, call something similar to the following:
-RiveFont.fallbackFonts = [
-    RiveFallbackFontDescriptor(), // Use a default system font
-    RiveFallbackFontDescriptor(design: .default, weight: .bold, width: .expanded), // Use a bold, expanded system font
-    UIFont(name: "...", size: 20)!
-]
 
-// Alternatively, you can supply different fonts based on style at runtime
+### Automatic fallback
+
+By default, Rive uses `.automatic`, which picks system fonts for you:
+
+- It matches the weight of the text run, so bold text falls back to a bold system font.
+- It follows language preferences in order: the text's language, if one is authored or bound on the text run, then the device's preferred languages.
+
+The text's language matters when characters are shared between languages. For example, Japanese and Chinese both use Han characters, and the language decides which regional glyph shapes are used.
+
+You don't need to set anything to use automatic fallback. To restore it after setting a custom policy, assign it again:
+
+```swift
+Rive.fontFallback = .automatic
 ```
 
-As of v6.4, on iOS and macOS, you can utilize a more dynamic callback-based API for returning various fonts depending on the style of any missing characters, as styled in a text run.
+### Custom fallback
+
+To choose fonts yourself, assign `.custom` with a resolver. Rive calls the resolver when a font can't draw a cluster of text, such as a character together with its combining marks, or an emoji sequence.
 
 ```swift
-// As with the similar fallbackFonts API, you utilize Rive helper types
-// or native UIFont/NSFont types
-RiveFont.fallbackFontsCallback = { style in
-    switch style.weight {
-        case .thin: return [
-            RiveFallbackFontDescriptor(weight: .thin),
-            UIFont.systemFont(ofSize: 20, weight: .thin)
-        ]
-        case .bold: return [
-            RiveFallbackFontDescriptor(weight: .bold),
-            UIFont.systemFont(ofSize: 20, weight: .bold)
-        ]
-        default: return [
-            RiveFallbackFontDescriptor(),
-            UIFont.systemFont(ofSize: 20)
-        ]
+Rive.fontFallback = .custom { request in
+    // Languages are ordered: the text's language, then the device's languages.
+    for language in request.languages {
+        switch language.code {
+        case "ja", "zh":
+            return .prefer(.system(.init(design: .serif, weight: request.weight)))
+        default:
+            continue
+        }
     }
+    return .automatic
 }
+```
 
-// Alternatively, you can use the raw weight to return various fonts as well
-RiveFont.fallbackFontsCallback = { style in
-    switch style.rawWeight {
-        case 100: return [
-            RiveFallbackFontDescriptor(weight: .thin),
-            UIFont.systemFont(ofSize: 20, weight: .thin)
-        ]
-        case 700: return [
-            RiveFallbackFontDescriptor(weight: .bold),
-            UIFont.systemFont(ofSize: 20, weight: .bold)
-        ]
-        default: return [
-            RiveFallbackFontDescriptor(),
-            UIFont.systemFont(ofSize: 20)
-        ]
+The resolver receives a `Request` with the following properties:
+
+| Property | Description |
+| --- | --- |
+| `languages` | Ordered language preferences: the text's language, when set, followed by the device's preferred languages. |
+| `textLanguage` | The language authored or bound on the text run, or `nil` if the text has none. Rive doesn't infer it from the characters. |
+| `script` | The run's four-letter ISO 15924 script tag, such as `Hani`, when supplied. A script doesn't tell Japanese from Chinese; use the language for that. |
+| `weight` | The weight of the text run's font, rounded to the nearest named weight. |
+| `missingScalar` | The first Unicode scalar the font can't draw. |
+
+Each language exposes its `identifier` as supplied, such as `zh-Hant-TW`, along with its parsed `code`, `script`, and `region`.
+
+The resolver returns one of the following responses:
+
+| Response | Behavior |
+| --- | --- |
+| `.automatic` | Continues with automatic fallback using the request's languages and weight. |
+| `.prefer(source)` | Tries `source` first. See [Fallback sources](#fallback-sources). |
+| `.stop` | Stops searching and leaves the missing glyphs undrawn. |
+
+#### Fallback sources
+
+A source passed to `.prefer` is either a system font description or a specific font.
+
+Use `.system` to describe a system font to start from. The system then picks fonts for the missing text, following the language preferences. Rive doesn't search further after a system source.
+
+```swift
+.prefer(.system(.init(
+    design: .rounded,        // .default, .rounded, .monospaced, or .serif
+    weight: request.weight,  // Follow the text run's weight
+    width: .standard,        // .compressed, .condensed, .standard, or .expanded
+    languageHint: "ja"       // Used only when the text has no language
+)))
+```
+
+Use `.font` to try a specific `UIFont` or `NSFont`. Characters the font supports use it, and the rest continue to automatic fallback. Create the source before assigning the policy, and capture it in the resolver:
+
+```swift
+@MainActor
+func configureFontFallback() {
+    guard let brandFont = UIFont(name: "MyBrandFont-Regular", size: 16) else {
+        return
+    }
+    let brandSource = Rive.FontFallback.Source.font(brandFont)
+
+    Rive.fontFallback = .custom { _ in
+        .prefer(brandSource)
     }
 }
 ```
+
+If Rive can't create a font from a source, it uses automatic fallback instead.
+
+<Note>
+  `Rive.FontFallback.Weight` uses the OpenType scale, where 400 is regular and 700 is bold. On this scale `.thin` (100) is lighter than `.ultraLight` (200), which is the reverse of `UIFont.Weight` and `NSFont.Weight`.
+</Note>
+
+#### Supporting files without a text language
+
+Older files don't set a language on their text runs, so `textLanguage` is `nil` and fallback follows the device's languages. To prefer a specific language for that text, pass `languageHint`:
+
+```swift
+Rive.fontFallback = .custom { request in
+    .prefer(.system(.init(weight: request.weight, languageHint: "ja")))
+}
+```
+
+The hint is used only when the text has no language of its own, and it doesn't change the text's language.
+
+#### Writing a resolver
+
+<Warning>
+  Rive calls the resolver synchronously while it shapes text, which can happen on background threads and concurrently. Keep the resolver fast:
+
+  - Create fonts and sources before assigning the policy, not inside the resolver.
+  - Avoid blocking work, such as file or network access.
+  - Synchronize access to any shared mutable state the resolver captures.
+</Warning>
+
+Rive may ask about the same text more than once, so return the same response for equal requests.
+
+When you assign a new policy, `RiveUIView` redraws with it. Views created with the legacy APIs apply it on their next advance.
+
+### Deprecated fallback APIs
+
+`RiveFont.fallbackFonts` and `RiveFont.fallbackFontsCallback` are deprecated. Apps that set them keep their previous behavior until they assign `Rive.fontFallback`, which replaces them.

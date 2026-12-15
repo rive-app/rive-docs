@@ -74,8 +74,8 @@ Install the Rive CLI, create a project, and open the live preview. By the end of
   </Step>
 </Steps>
 
-To build without opening a window, use `rive myproject --once`. To check that the
-project compiles without writing anything, use `--verify`.
+To build without opening a window, use `rive myproject --publish`, which creates a signed `.riv`. To check that the
+project compiles without writing anything, use the `--verify` flag instead.
 
 ## Starting from a file in your Rive account
 
@@ -86,7 +86,8 @@ rive create myproject --from-remote-file
 rive myproject
 ```
 
-The CLI lists your projects and files to pick from. `rive.yaml`
+The CLI lists your projects and files to pick from, and `rive ls` prints the same ids
+non-interactively when you need them for a script. `rive.yaml`
 records the link, so [`rive push`](/cli/reference/project-config#pushing-to-a-rive-file)
 sends your edits back and `rive pull` brings down changes made in the Editor. This
 requires a logged in session with `rive login`.
@@ -118,15 +119,74 @@ rive login
 
 An account is required for `--publish`, which signs the file through Rive's API, and `--rev`, which exports a `.rev`. Everything else runs locally and works signed out and offline.
 
+If you aren't a member of any Workspace, the CLI also creates a Free Workspace for you
+when you sign in. Publishes from projects that aren't
+[bound to a file](/cli/reference/project-config#pushing-to-a-rive-file) then count
+against it, because it's the only Workspace where you're an Editor.
+
 <Warning>
 A file containing scripts that is destined for the web must be built with
 `--publish`. Unsigned scripts are rejected by the CDN and the web runtimes. A file with no scripts is unaffected.
 </Warning>
 
-`--publish` may add a watermark to the graphic. A clean `.riv` needs two things: the
-project bound to a file in your Rive account, and that file in a workspace on the
-[Cadet plan or higher](https://rive.app/pricing). Bind the project with
-[`rive push`](/cli/reference/project-config#pushing-to-a-rive-file).
+`--publish` writes a `.riv` with no watermark when the Workspace the publish counts
+against is on the [Cadet plan or higher](https://rive.app/pricing). Otherwise it adds
+a watermark. A project bound to a file with
+[`rive push`](/cli/reference/project-config#pushing-to-a-rive-file) counts against
+the file's Workspace. Other projects count against the Workspace you choose with
+[`rive workspace`](/cli/reference/commands#workspace), or the only one where you're an
+Editor. See
+[Which Workspace counts](/cli/monthly-allowance#which-workspace-counts).
+
+## Exporting your project
+
+Once you're ready to share or export your CLI project, there are a few ways you can proceed:
+
+| You want to | Export | Command |
+|---|---|---|
+| Keep working on it in the Rive Editor | A file in your Rive account, or a `.rev` | `rive push`, or `--rev` |
+| Load it in your app with a Rive runtime | A `.riv` | `--publish` |
+
+### Pushing to the Rive editor
+
+To open the project in the Editor, push it to a file in your Rive account:
+
+```bash
+rive login           # once per machine
+rive push myproject  # the first push asks which Rive project to create the file in
+```
+
+The file shows up in the Editor's file browser like any other, and `rive.yaml` records
+the link so later pushes update the same file. Bring changes made in the Editor back into
+the project with `rive pull`. See
+[Pushing to a Rive file](/cli/reference/project-config#pushing-to-a-rive-file) for how
+pushes, revisions and conflicts work.
+
+If you'd rather export a `.rev`:
+
+```bash
+rive myproject --rev=myproject.rev
+```
+
+Both `rive push` and exporting a `--rev` require a logged in session from the CLI.
+
+### Build a .riv for the runtimes
+
+To load the project in your app, build a `.riv` and add it to your project like any
+other Rive file:
+
+```bash
+rive myproject --publish   # signed .riv, needs rive login
+```
+
+This writes to `myproject/build/myproject.riv`, or to the directory set by
+[`output.dir`](/cli/reference/project-config#keys) in `rive.yaml`. From there, follow
+the [runtime guide](/runtimes/getting-started) for your platform to load it.
+
+<Tip>
+To share a playable link instead of a file, `rive myproject --publish=web` hosts the
+build as a public page. See [Publishing CLI Projects](/cli/publishing).
+</Tip>
 
 ## More resources
 

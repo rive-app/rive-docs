@@ -177,6 +177,46 @@ renderer:restore()
 ```
 
 
+### `drawingPasses`
+
+{/* drawingPasses: (self: Artboard<T>) -> {number} */}
+<div class="signature">
+```lua
+drawingPasses() -> {number}
+```
+</div>
+
+The drawing passes the artboard's drawables draw in, nested artboards
+included, lowest first. A pass draws after every lower one, whichever
+artboard its drawables are in. `draw` draws them all in order.
+
+
+### `drawPass`
+
+{/* drawPass: (self: Artboard<T>, renderer: Renderer, pass: number) -> () */}
+<div class="signature">
+```lua
+drawPass(renderer: Renderer, pass: number) -> ()
+```
+</div>
+
+Draws only what draws in this drawing pass (-16 to 15), under the
+transforms and clips the whole draw would apply, so a script can draw
+the passes one at a time and give one an effect of its own.
+```lua
+for _, pass in artboard:drawingPasses() do
+  if pass == GLOW then
+    renderer:save()
+    renderer:setColorModulation(Color.rgba(255, 220, 120, 255))
+    artboard:drawPass(renderer, pass)
+    renderer:restore()
+  else
+    artboard:drawPass(renderer, pass)
+  end
+end
+```
+
+
 ### `propertyKey`
 
 {/* propertyKey: (self: Artboard<T>, name: string) -> PropertyKey */}
@@ -277,7 +317,10 @@ animation(name: string) -> Animation?
 ```
 </div>
 
-Creates an animation instance linked to the artboard instance
+Creates an animation instance linked to the artboard instance, for the
+timeline named [name]. Returns nil if no timeline has that name. A
+timeline in a newer file carries its name only when set to export it
+(Export name in the editor, `exportNameValue="export"` in markup).
 
 
 ### `bounds`
@@ -308,6 +351,10 @@ node(name: string) -> NodeData?
 </div>
 
 Returns the node with the given name, or nil if no such node exists.
+The node's name must be [exported](/editor/exporting/exporting-names)
+(in the Hierarchy, right-click the node and select **Export Name**).
+Names that aren't exported are left out of the exported file, so
+`node` returns nil for them.
 ```lua highlight={2}
 if self.instance then
   local node = self.instance:node('Root')
@@ -419,6 +466,38 @@ end
 ```
 
 
+### `pointerScroll`
+
+{/* pointerScroll: (self: Artboard<T>, event: ScrollEvent) -> number */}
+<div class="signature">
+```lua
+pointerScroll(event: ScrollEvent) -> number
+```
+</div>
+
+Scroll handler. Returns a hit-test result (0 = no hit), non-zero when
+a `ScrollConstraint` view inside the artboard took the scroll. Claim
+the outer event when it does, so the gesture stays with this node.
+```lua highlight={12}
+function handlePointerScroll(self: RenderInstance, event: ScrollEvent)
+  if self.instance then
+    local localPos = event.position - Vector.xy(self.x, self.y)
+    local localEvent = ScrollEvent.new(
+      event.id,
+      localPos,
+      event.delta,
+      event.phase,
+      event.precise,
+      event.timeStamp
+    )
+    if self.instance:pointerScroll(localEvent) ~= 0 then
+      event:hit()
+    end
+  end
+end
+```
+
+
 ### `addToPath`
 
 {/* addToPath: (self:Artboard<T>, path:Path, transform:Mat2D?) -> () */}
@@ -501,5 +580,43 @@ gamepadDisconnected(event: GamepadDisconnected) -> number
 
 Forwards a gamepad disconnection to the artboard, the same way as
 `gamepadConnected`.
+
+
+### `keyboardEvent`
+
+{/* keyboardEvent: (self: Artboard<T>, event: KeyboardEvent) -> boolean */}
+<div class="signature">
+```lua
+keyboardEvent(event: KeyboardEvent) -> boolean
+```
+</div>
+
+Forwards a key press, repeat or release to the artboard's focused
+control, such as a text input. Returns true when something inside
+took it; return that from `keyboardEvent` to stop it propagating.
+The host only receives keys while it holds focus itself.
+```lua
+function keyboardEvent(self: Forwarder, event: KeyboardEvent): boolean
+  return self.instance ~= nil and self.instance:keyboardEvent(event)
+end
+```
+
+
+### `textEvent`
+
+{/* textEvent: (self: Artboard<T>, event: TextInput) -> boolean */}
+<div class="signature">
+```lua
+textEvent(event: TextInput) -> boolean
+```
+</div>
+
+Forwards typed text to the artboard's focused text input, the same way
+as `keyboardEvent`.
+```lua
+function textEvent(self: Forwarder, event: TextInput): boolean
+  return self.instance ~= nil and self.instance:textEvent(event)
+end
+```
 
 

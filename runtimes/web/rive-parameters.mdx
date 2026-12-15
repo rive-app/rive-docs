@@ -17,6 +17,9 @@ This page is a **reference** for constructor options, types, and instance method
 - [Caching a Rive file](/runtimes/web/caching-a-rive-file) — **`RiveFile`** + **`riveFile`** for multiple instances
 - [Data binding](/runtimes/web/data-binding) — **`autoBind`**, view models, `bindViewModelInstance`
 - [Playing audio](/runtimes/web/playing-audio) — handling audio assets and controlling volume levels
+- [Focus](/runtimes/web/focus) — keyboard navigation with Tab and arrow keys, **`tabIndex`**, **`focusOptions`**
+- [Text and key input](/runtimes/web/text-and-key-input) — keyboard listeners and text inputs in the graphic
+- [Gamepad Input](/runtimes/web/gamepad): game controller input, **`gamepadOptions`**, **`shouldDisableGamepad`**
 
 ## `Rive` constructor parameters
 
@@ -50,9 +53,14 @@ export interface RiveParameters {
   enablePerfMarks?: boolean;
   tabIndex?: number;
   focusOptions?: RiveFocusOptions;
+  gamepadOptions?: RiveGamepadOptions;
+  shouldDisableGamepad?: boolean;
   semanticsMode?: SemanticMode; // experimental
   semanticsOptions?: RiveSemanticsOptions; // experimental
   enableGPUCanvas?: boolean; // experimental, @rive-app/webgl2 only
+  enableInkbleed?: boolean; // experimental, @rive-app/webgl2 only
+  enableSettling?: boolean;
+  deferDecoding?: boolean;
 
   // Deprecated parameters
   animations?: string | string[]; // deprecated in favor of stateMachine
@@ -96,13 +104,22 @@ export interface RiveParameters {
 - `onAdvance` - *(optional)* Callback that gets fired every frame when the Artboard has advanced.
 - `assetLoader` - *(optional)* Callback to load assets. Full patterns and examples in the [loading assets](/runtimes/web/loading-assets) guide.
 - `enablePerfMarks` - *(optional)* Emits `performance.mark` / `performance.measure` entries for key Rive startup and render events for performance profiling purposes. False by default. Also available on `RuntimeLoader` and `RiveFile`.
-- `tabIndex` - *(optional)* The tab index of the canvas element. Useful for specifying tab index for focus management. Alternatively, you may set the `tabindex` attribute directly on the `<canvas>` itself.
-- `focusOptions` - *(optional)* Options for focus management.
-  - `allowFocusInterrupt` - *(optional)* Allows browser focus to be interrupted and set on the Rive canvas if Rive detects focus change inherently. Defaults to false.
+- `tabIndex` - *(optional)* The tab index to set on the `<canvas>` when the graphic has focus nodes and the canvas has no `tabindex` of its own (or its `tabindex` is `-1`). Defaults to `0`. Alternatively, you may set the `tabindex` attribute directly on the `<canvas>` itself. See [Focus](/runtimes/web/focus#setting-the-tab-index).
+- `focusOptions` - *(optional)* Options for keyboard [focus](/runtimes/web/focus) management.
+  - `allowFocusInterrupt` - When `true`, the canvas takes browser focus whenever the graphic goes from having no focused node to having one, even if the user's focus is elsewhere on the page. Defaults to `false`. See [Allowing Rive to take browser focus](/runtimes/web/focus#allowing-rive-to-take-browser-focus).
+- `gamepadOptions` - *(optional)* Options for [gamepad input](/runtimes/web/gamepad).
+  - `requireFocus` - When `true`, controller input only reaches the graphic while browser focus is on the canvas. Defaults to `false`. See [Requiring canvas focus](/runtimes/web/gamepad#requiring-canvas-focus).
+- `shouldDisableGamepad` - *(optional)* When `true`, the instance doesn't read game controllers, and its state machine receives no gamepad events. Defaults to `false`. See [Turning off gamepad input](/runtimes/web/gamepad#turning-off-gamepad-input).
 - `semanticsMode` - *(optional, experimental)* Whether to build an accessible DOM overlay for the graphic's [semantics](/runtimes/web/semantics). Either `SemanticMode.Disabled` or `SemanticMode.Enabled`. Defaults to `SemanticMode.Disabled`.
 - `semanticsOptions` - *(optional, experimental)* Options for the accessibility overlay. See [Semantics](/runtimes/web/semantics).
   - `riveCanvasLabel` - *(optional)* The `aria-label` applied to the overlay's container element. Defaults to `"Rive animation"`.
 - `enableGPUCanvas` - *(optional, experimental)* Render GPU Canvas content — 3D and shaders — on this instance. `@rive-app/webgl2` only, and cannot be combined with `useOffscreenRenderer: true`. Ignored when you pass a `riveFile`, which carries its own mode. False by default. See [GPU Canvas](/runtimes/web/gpu-canvas).
+- `enableInkbleed` - *(optional, experimental)* Render with inkbleed antialiasing instead of MSAA. `@rive-app/webgl2` only, and has no effect with `useOffscreenRenderer: true`. Required to toggle [`inkbleed`](#inkbleed) after construction. False by default. See [Inkbleed antialiasing](/runtimes/web/canvas-vs-webgl#inkbleed-antialiasing).
+- `enableSettling` - *(optional)* Stop advancing and drawing once every playing state machine has nothing left to animate, and resume as soon as something changes, including runtime changes such as view model property setting, and user interactions that invoke listeners. While settled, [`isSettled`](#issettled) is `true`. If you change something the runtime can't see, such as writing `canvas.width` directly, call `drawFrame()` to resume. Defaults to `false` for now, and will be on by default in the next major version. Added in `v2.52.0`. See [Performance](/runtimes/web/canvas-vs-webgl#performance).
+- `deferDecoding` - *(optional)* Lazily decode parts of the `.riv` file the first time they're used instead of all up front when the file loads. This can make loading faster for files with many artboards, animations or view model instances that your instance may not use at all. Defaults to `false`. Added in `v2.51.0`.
+  - Animations decode the first time they're used, usually when they first play. Artboards decode the first time they're used, except the first artboard in the file, which always decodes at load. View model instances decode the first time they're fetched, for example with `defaultInstance()` or `autoBind`; reading their names and counts doesn't decode them. Some parts still decode at load.
+  - If your file is small, or your page uses all of its artboards and animations as soon as it loads, that work still happens at startup, so you're unlikely to see a benefit.
+  - The option is also available on `RiveFile`.
 
 <Warning>
   `semanticsMode` and `semanticsOptions` are experimental and may encounter breaking behavior changes without a major version bump.
@@ -118,7 +135,7 @@ export interface RiveParameters {
 - `animations` - Name of a timeline animation to load from the `.riv` file. Use `stateMachine` to play a state machine instead.
 - `automaticallyHandleEvents` - Enable Rive Events to be handled by the runtime. For example, if during the render loop an `OpenUrlEvent` is detected, the browser may try to open the specified URL in the payload. Defaults to `false`. Deprecated along with the rest of the [Rive Events](/runtimes/web/rive-events) surface — use [data binding](/runtimes/web/data-binding) instead.
 - `onLoop` - Callback that gets fired when the animation completes a loop. Loop events are only reported for linear animation playback, which is itself deprecated. Use a state machine to control playback and [data binding](/runtimes/web/data-binding) to react to changes.
-- `onStateChange` - Callback that gets fired when a state change occurs. Use [data binding](/runtimes/web/data-binding) (view model property observers) or [state machine actions](/editor/state-machine/states#actions) to react to changes from your graphic instead.
+- `onStateChange` - Callback that gets fired when a state change occurs. Use [data binding](/runtimes/web/data-binding) (view model property observers) or [state machine actions](/editor/state-machine/actions) to react to changes from your graphic instead.
 
 
 ## APIs
@@ -374,6 +391,29 @@ Deletes the underlying renderer object, releasing GPU/WebGL resources. Call this
 
 ---
 
+### Antialiasing
+
+#### inkbleed
+
+`inkbleed: boolean`
+
+*(Experimental, `@rive-app/webgl2` only)* Getter/setter for whether [inkbleed antialiasing](/runtimes/web/canvas-vs-webgl#inkbleed-antialiasing) is in effect. Set it to `false` to render without inkbleed, and back to `true` to turn it on again. Setting it redraws the current frame.
+
+Inkbleed can only be turned on if the instance was constructed with `enableInkbleed: true`. Otherwise, setting `true` logs a one-time console warning and the getter keeps returning `false`. The getter also returns `false` if the renderer can't use inkbleed, such as with `useOffscreenRenderer: true`.
+
+```javascript
+const r = new Rive({
+  canvas,
+  src: "my-file.riv",
+  enableInkbleed: true,
+});
+
+// Later, e.g. to compare against the default antialiasing
+r.inkbleed = false;
+```
+
+---
+
 ### Rendering loop
 
 #### stopRendering()
@@ -392,7 +432,13 @@ Starts the render loop if it was stopped with `stopRendering()`. No-op if alread
 
 `drawFrame(): void`
 
-Advances and draws one frame. Use this when you need an explicit draw after certain updates, but typically you do not need to manually call this API.
+Advances and draws one frame. Use this when you need an explicit draw after certain updates, but typically you do not need to manually call this API. With `enableSettling`, calling `drawFrame()` also resumes a settled instance.
+
+#### isSettled
+
+`isSettled: boolean` (getter)
+
+`true` while `enableSettling` has stopped advancing and drawing because every playing state machine has nothing left to animate. `pause()` and `stopRendering()` don't set it.
 
 #### `resolveAnimationFrame()`
 
@@ -416,6 +462,18 @@ The following APIs are available if you need specific control over Rive intercep
 `removeRiveListeners(): void`
 
 Removes listener callbacks installed for Rive Listeners on the canvas.
+
+---
+
+### Focus
+
+Keyboard focus is wired up automatically when the playing state machine has focus nodes. See the [Focus](/runtimes/web/focus) guide for keyboard behavior and the `tabIndex` and `focusOptions` parameters.
+
+#### clearFocus()
+
+`clearFocus(): void`
+
+Clears focus from the focus nodes of every playing state machine that has them. This does not move browser focus off the `<canvas>`.
 
 ---
 
@@ -691,6 +749,41 @@ Configures a fallback WASM URL to try if the primary URL fails to load. Defaults
 `static getWasmBinary(): ArrayBuffer | null`
 
 Supply the WASM binary as an in-memory `ArrayBuffer` instead of fetching it from a URL — useful for environments without network access or for bundling WASM inline. When supplied, this is used instead of fetching from the primary URL. Pass `null` to clear.
+
+#### `setScriptFetch()` / `getScriptFetch()`
+
+`static setScriptFetch(options: ScriptFetchOptions | boolean): void`
+`static getScriptFetch(): ScriptFetchOptions | null`
+
+Lets scripts in Rive files call `fetch()`. Script fetch is off by default. Pass `true` or an options object to turn it on for every file on the page, or `false` to turn it off. Each call replaces the previous options, and any option you leave out goes back to its default. `getScriptFetch()` returns the options you last set, or `null` if you never turned script fetch on or last passed `false`.
+
+<Note>
+  Script fetch is available in `@rive-app/webgl2-threads`, on a [cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) page where its threaded build loads. On other pages and packages, script fetch stays off, and the runtime logs a warning once. Script fetch is coming soon to every Rive runtime.
+</Note>
+
+| Option | Description | Default |
+|---|---|---|
+| `allowedHosts` | Hosts scripts can fetch from: an exact host (`"api.example.com"`), any subdomain (`"*.example.com"`, which doesn't match `example.com`), or any host (`"*"`). An empty array allows none. Your page's own host works only when listed by its exact name, since `"*"` doesn't include it. | Every host |
+| `proxyUrl` | Address of a proxy page on a separate domain with no cookies, set up to accept your page's origin. The runtime loads it in a hidden iframe, and requests leave from the proxy's origin instead of your page's. See the [reference proxy page](https://github.com/rive-app/rive-wasm/tree/master/js/examples/script_fetch_proxy). | None |
+| `maxRequestsPerMinute` | Requests each file's scripts can start per minute, counted separately for AnimaScript and Luau scripts. Requests past the limit wait their turn. `0` means no limit. | `60` |
+| `maxResponseBytes` | Largest response body, in bytes, up to 64 MiB. `0` keeps the default. | 16 MiB |
+
+Requests never carry the browser's cookies or saved credentials, a referrer, or the HTTP cache, and redirects fail. A proxy page you change sets these rules itself. Either way, the runtime allows only `https:` URLs to host names (no IP addresses or local names), and checks the URL each response came from against `allowedHosts`. Scripts can still send their own `Authorization` header.
+
+```typescript
+import { RuntimeLoader } from "@rive-app/webgl2-threads";
+
+// Scripts can fetch only from api.example.com.
+RuntimeLoader.setScriptFetch({ allowedHosts: ["api.example.com"] });
+
+// Later: raise the response limit and keep the other options.
+RuntimeLoader.setScriptFetch({
+  ...RuntimeLoader.getScriptFetch(),
+  maxResponseBytes: 32 * 1024 * 1024,
+});
+```
+
+See [Scripting Security](/scripting/security#script-fetch) for what scripts can do once script fetch is on.
 
 ---
 

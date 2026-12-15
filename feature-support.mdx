@@ -12,70 +12,67 @@ Use the table below to verify whether a feature used in your `.riv` file is supp
 <Warning>
   Certain features require the use of the Rive Renderer at runtime. See our
   documentation on [choosing a renderer](/runtimes/choose-a-renderer/).
-
-  Currently, the only feature that requires the Rive Renderer is **[Vector
-  Feathering](https://rive.app/blog/introducing-vector-feathering?utm_source=docs&utm_medium=content)**.
 </Warning>
 
 When a feature requires API changes, migration notes will be included below.
 
 ## Feature support by runtime
 
-### Runtimes
+<FeatureSupportGroup runtime={["webWebGL2", "webCanvas", "webCanvasLite"]} title="Web">
+    - **WebGL2** (`@rive-app/webgl2`): The recommended package for most web projects. Uses the Rive Renderer, which supports every Rive Editor feature.
+    - **Canvas** (`@rive-app/canvas`): Uses the browser's Canvas2D renderer. Some rendering features, such as Layer Masks and Bitmap Cache, are not supported.
+    - **Canvas Lite** (`@rive-app/canvas-lite`): Uses the same API as `@rive-app/canvas`, but excludes certain features to reduce bundle size.
 
-<FeatureSupportGroup runtime="webWebGL2">
-    The recommended package for most web projects. Uses the Rive Renderer, so it supports every Rive Editor feature, including vector feathering. See [Canvas vs WebGL2](/runtimes/web/canvas-vs-webgl).
+    See [Canvas vs WebGL2](/runtimes/web/canvas-vs-webgl) for the tradeoffs.
 </FeatureSupportGroup>
-<FeatureSupportGroup runtime="webCanvas">
-    Uses the browser's Canvas2D renderer. Does not support vector feathering at this time. See [Canvas vs WebGL2](/runtimes/web/canvas-vs-webgl) for the tradeoffs.
-</FeatureSupportGroup>
-<FeatureSupportGroup runtime="reactWebGL2">
-    The recommended package for most React projects. Uses the Rive Renderer, so it supports every Rive Editor feature, including vector feathering. See [Canvas vs WebGL2](/runtimes/web/canvas-vs-webgl).
-</FeatureSupportGroup>
-<FeatureSupportGroup runtime="reactCanvas">
-    Uses the browser's Canvas2D renderer. Does not support vector feathering at this time. See [Canvas vs WebGL2](/runtimes/web/canvas-vs-webgl) for the tradeoffs.
+<FeatureSupportGroup runtime={["reactWebGL2", "reactCanvas", "reactCanvasLite"]} title="React">
+    - **WebGL2** (`@rive-app/react-webgl2`): The recommended package for most React projects. Uses the Rive Renderer, which supports every Rive Editor feature.
+    - **Canvas** (`@rive-app/react-canvas`): Uses the browser's Canvas2D renderer. Some rendering features, such as Layer Masks and Bitmap Cache, are not supported.
+    - **Canvas Lite** (`@rive-app/react-canvas-lite`): Uses the same API as `@rive-app/react-canvas`, but excludes certain features to reduce bundle size.
+
+    See [Canvas vs WebGL2](/runtimes/web/canvas-vs-webgl) for the tradeoffs.
 </FeatureSupportGroup>
 
-<FeatureSupportGroup runtime="reactNative" />
+<FeatureSupportGroup runtime="reactNative">
+    Versions refer to the `@rive-app/react-native` package, built with Nitro.
+
+    GPU Canvas is supported on iOS in `0.5.3` and later, and on Android in `0.5.7` and later. It is disabled by default. Enable it before loading any Rive files:
+
+    ```ts
+    import { RiveRuntime } from '@rive-app/react-native';
+
+    RiveRuntime.setGPUCanvasEnabled(true);
+    ```
+
+    This setting applies to every Rive file in the app. Changes made after file loading begins are ignored. If you [override the native SDK versions](/runtimes/react-native/native-version-customization), GPU Canvas requires Rive iOS `6.25.0` or later and Rive Android `11.14.2` or later.
+
+    Layer Masks require GPU Canvas on both iOS and Android. With the bundled native SDKs, they are supported on iOS in `0.5.3` and later, and on Android in `0.5.13` and later. Layer Masks are not supported in iOS simulators. If you override the native SDK versions, use Rive iOS `6.28.0` or later and Rive Android `11.16.3` or later.
+
+    Semantics are supported on iOS in `0.5.0` and later. Import `Semantics` from `@rive-app/react-native` and set `semantics={Semantics.Automatic}` on `RiveView` to enable accessibility when VoiceOver is running.
+
+    <Note>
+        In `0.5.0` and later, the deprecated event and text-run methods are unavailable. Use [data binding](/runtimes/react-native/data-binding) to listen for triggers and update text instead.
+    </Note>
+</FeatureSupportGroup>
 <FeatureSupportGroup runtime="flutter" />
-<FeatureSupportGroup runtime="apple" />
-<FeatureSupportGroup runtime="android" />
+<FeatureSupportGroup runtime="apple">
+    <Warning>
+        Some rendering features require [GPU Canvas](/runtimes/apple/gpu-canvas) (the deferred renderer) on Apple platforms. These are marked "GPU Canvas required" in the table below.
+    </Warning>
+</FeatureSupportGroup>
+<FeatureSupportGroup runtime="android">
+    <Warning>
+        Some rendering features require [GPU Canvas](/runtimes/android/gpu-canvas) on Android. These are marked "GPU Canvas required" in the table below.
+    </Warning>
+</FeatureSupportGroup>
 <FeatureSupportGroup runtime="cpp" />
 <FeatureSupportGroup runtime="unity" />
 <FeatureSupportGroup runtime="unreal" />
 
-### Lite runtimes
-
-<FeatureSupportGroup runtime="webCanvasLite">
-    This lightweight version uses the same API as `@rive-app/canvas`, but excludes certain features to reduce bundle size.
-</FeatureSupportGroup>
-<FeatureSupportGroup runtime="reactCanvasLite">
-    This lightweight version uses the same API as `@rive-app/react-canvas`, but excludes certain features to reduce bundle size.
-</FeatureSupportGroup>
-
-### Legacy runtimes
-
-<FeatureSupportGroup runtime="webWebGL">
-    <Warning>
-        The `@rive-app/webgl` runtime is deprecated as of `v2.37.0`. Use `@rive-app/webgl2` (recommended for most content), or `@rive-app/canvas` if your Rive graphics do not require vector feathering.
-    </Warning>
-</FeatureSupportGroup>
-<FeatureSupportGroup runtime="reactWebGL" >
-    <Warning>
-        The `@rive-app/react-webgl` runtime is deprecated as of `v4.30.0`. Use `@rive-app/react-webgl2` (recommended for most content), or `@rive-app/react-canvas` if your Rive graphics do not require vector feathering.
-    </Warning>
-</FeatureSupportGroup>
-<FeatureSupportGroup runtime="reactNativeLegacy" >
-    <Warning>
-        The `rive-react-native` runtime is deprecated. For better performance and the latest features, use `rive-nitro-react-native`.
-
-        [Migration guide](/feature-support#react-native-legacy)
-    </Warning>
-</FeatureSupportGroup>
 
 ## Runtime support by feature
 
-A green checkmark (✅) indicates that a feature is supported in all current runtimes.
+A green checkmark (✅) indicates that a feature is supported in all relevant runtimes.
 A yellow circle (🟡) indicates that support varies by runtime or renderer.
 
 Differences may reflect:
@@ -86,8 +83,24 @@ Differences may reflect:
     A feature may still be considered fully supported even if it is unavailable in legacy runtimes.
 </Note>
 
-### Features
-
+<FeatureSupportGroup feature="layerMasks">
+    Layer Masks require the Rive Renderer.
+</FeatureSupportGroup>
+<FeatureSupportGroup feature="bitmapCache" />
+<FeatureSupportGroup feature="artboardFills">
+    Fills and strokes that paint with an artboard.
+</FeatureSupportGroup>
+<FeatureSupportGroup feature="componentMeshes">
+    See [Meshes](/editor/manipulating-shapes/meshes) and [Components](/editor/fundamentals/components#deform).
+</FeatureSupportGroup>
+<FeatureSupportGroup feature="imageFills">
+    Fills and strokes that paint with an image.
+</FeatureSupportGroup>
+<FeatureSupportGroup feature="innerOuterStrokes">
+    Strokes with **Position** set to **Inside** or **Outside** in **Stroke Options**.
+</FeatureSupportGroup>
+<FeatureSupportGroup feature="angularGradients" />
+<FeatureSupportGroup feature="additiveStrength" />
 <FeatureSupportGroup feature="gamepad" />
 <FeatureSupportGroup feature="textInput" />
 <FeatureSupportGroup feature="focus" />
@@ -104,8 +117,11 @@ Differences may reflect:
 <FeatureSupportGroup feature="semantics">
   Accessibility voice over support with [Semantics](/editor/accessibility/semantics).
 </FeatureSupportGroup>
+<FeatureSupportGroup feature="animaScript">
+  Support for Rive files with [AnimaScript](https://rive.app/rasc/docs/introduction.html) scripts. For Luau, see Scripting.
+</FeatureSupportGroup>
 <FeatureSupportGroup feature="scripting">
-  Support for Rive files with [Scripting](/scripting).
+  Support for Rive files with Luau [Scripting](/scripting).
 </FeatureSupportGroup>
 <FeatureSupportGroup feature="dataBindingListsImagesArtboards">
     Data binding lists, images, and artboards were added after initial data binding support.
@@ -127,9 +143,6 @@ Differences may reflect:
 <FeatureSupportGroup feature="fallbackFonts">
     Allows Rive to use a fallback font if a glyph is not available. A default font is automatically chosen, or you can optionally configure the desired fallback font based on various options. See [Fallback Fonts](/runtimes/text#fallback-fonts).
 </FeatureSupportGroup>
-<FeatureSupportGroup feature="randomization">
-    Enables randomizing transitions between animations and customizing the probability.
-</FeatureSupportGroup>
 <FeatureSupportGroup feature="audio">
     See [Rive Events](/runtimes/rive-events) and [Audio Events](/editor/events/audio-events).
 </FeatureSupportGroup>
@@ -139,18 +152,31 @@ Differences may reflect:
 <FeatureSupportGroup feature="text">
     See [Text](/runtimes/text).
 </FeatureSupportGroup>
-<FeatureSupportGroup feature="followPath" />
-<FeatureSupportGroup feature="interpolationOnStates" />
-<FeatureSupportGroup feature="joysticks" />
-<FeatureSupportGroup feature="solos" />
-<FeatureSupportGroup feature="speedOnStates" />
-<FeatureSupportGroup feature="graphEditor" />
-<FeatureSupportGroup feature="listeners" />
-<FeatureSupportGroup feature="meshDeformation" />
 <FeatureSupportGroup feature="cachingARiveFile" />
-<FeatureSupportGroup feature="rasterAssets" />
 
-### Legacy features
+## Legacy
+
+**Legacy runtimes**
+
+<FeatureSupportGroup runtime="webWebGL">
+    <Warning>
+        The `@rive-app/webgl` runtime is deprecated as of `v2.37.0`. Use `@rive-app/webgl2` (recommended for most content), or `@rive-app/canvas`.
+    </Warning>
+</FeatureSupportGroup>
+<FeatureSupportGroup runtime="reactWebGL" >
+    <Warning>
+        The `@rive-app/react-webgl` runtime is deprecated as of `v4.30.0`. Use `@rive-app/react-webgl2` (recommended for most content), or `@rive-app/react-canvas`.
+    </Warning>
+</FeatureSupportGroup>
+<FeatureSupportGroup runtime="reactNativeLegacy" >
+    <Warning>
+        The `rive-react-native` runtime is deprecated. For better performance and the latest features, use `rive-nitro-react-native`.
+
+        [Migration guide](/runtimes/react-native/migration-guide#migrating-from-rive-react-native-to-@rive-app/react-native)
+    </Warning>
+</FeatureSupportGroup>
+
+**Deprecated features**
 
 <FeatureSupportGroup feature="events">
     <Warning>
@@ -166,3 +192,4 @@ Differences may reflect:
         Instead, use [Data Binding](/runtimes/data-binding) to update a string, which is bound to a text run.
     </Warning>
 </FeatureSupportGroup>
+

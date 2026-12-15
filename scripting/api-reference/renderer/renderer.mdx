@@ -80,7 +80,8 @@ drawImageMesh(image: Image, sampler: ImageSampler, vertices: VertexBuffer, uvs: 
 </div>
 
 Draws an image using mesh data defined by vertices, texture
-coordinates, and triangle indices.
+coordinates, and triangle indices. Errors when a triangle names a
+vertex that `vertices` or `uvs` does not hold.
 
 Check out [Scripting demos](/scripting/demos) to see a working example.
 ```lua
@@ -111,7 +112,7 @@ drawImageMeshInstanced(image: Image, sampler: ImageSampler, vertices: VertexBuff
 
 Draws one mesh once per entry of a [MeshInstances](/scripting/api-reference/mesh/mesh-instances), in a single call.
 The blend mode is always `srcOver`. Opacity and the UV transform come
-from each instance.
+from each instance. Errors as `drawImageMesh` does.
 ```lua
 function draw(self: DrawImageMeshInstanced, renderer: Renderer)
   if self.myImage and self.sampler and self.vertices and self.uvs and self.triangles and self.instances then

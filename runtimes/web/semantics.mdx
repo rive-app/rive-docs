@@ -96,10 +96,6 @@ const rive = new Rive({
 The runtime translates each editor semantic role into an ARIA role, and each state and trait into the matching ARIA attribute. In most cases, these are attached to `<div>` elements to standardize
 on common style/layout patterns across browsers. Text content is wrapped in an inner `<span>` to assist with AT's browsing text.
 
-<Warning>
-  This set of roles and traits may be subject to change while the semantic feature is experimental.
-</Warning>
-
 | Editor role | DOM output |
 | --- | --- |
 | Button | `role="button"` |
@@ -130,7 +126,7 @@ States and traits map to ARIA attributes such as `aria-expanded`, `aria-selected
 
 ### Tab index
 
-Interactive, focusable, and list item overlay elements are given `tabindex="-1"`, which keeps them out of the browser's sequential Tab order; the rest carry no tabindex at all. These elements remain reachable by a screen reader's cursor, but a sighted keyboard-only user cannot Tab into individual elements inside the graphic.
+Interactive, focusable, and list item overlay elements are given `tabindex="-1"`, which keeps them out of the browser's sequential Tab order; the rest carry no tabindex at all. These elements remain reachable by a screen reader's cursor. Sighted keyboard users instead move through the graphic's focus nodes, so the graphic itself should show which node is focused; see [Focus](/runtimes/web/focus).
 
 ### Semantic overlay positioning
 
