@@ -1,0 +1,9 @@
+On top of the core request rules every Rive runtime applies, the web runtime checks each request for the following:
+
+- Only hosts that match `allowedHosts`.
+- Your page's own host is refused unless `allowedHosts` names it exactly. `"*"` doesn't include it.
+- Requests don't send the browser's cookies, saved credentials, or referrer, and don't use the HTTP cache. A redirect fails the request. If you route fetch calls through a [proxy](#routing-requests-through-a-proxy-iframe), your proxy has control over these rules itself.
+
+These checks limit where requests go, but they don't limit what a script sends.
+
+See [Scripting Security](/scripting/security#script-fetch) for the core request rules, such as `https:` only and no local network hosts, and for what scripts can read.

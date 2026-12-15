@@ -17,7 +17,7 @@ Rive files can include code: [AnimaScript](https://rive.app/rasc/index.html) and
 | Can a script send data out of the app? | **Only if your app turns on [script fetch](#script-fetch).** Script fetch is off by default. While it's off, a script can pass data only to your own code, through View Models and events. Once your app turns it on, scripts can send what they read to the hosts you allow. See [What code in a file can do](#what-code-in-a-file-can-do). |
 | Can a file make the runtime send network requests? | **Only for Hosted assets and script fetch.** Some runtimes download Hosted assets by default, and you can turn that off. Scripts can't add data to those downloads. Script fetch sends requests only after your app turns it on. See [Network requests, URLs, and navigation](#network-requests-urls-and-navigation). |
 | Can we keep scripts off the network? | **Yes.** Script fetch is off until your app turns it on. If you turn it on, allow only the hosts your files need. See [Script fetch](#script-fetch). |
-| Which runtimes support script fetch? | The web runtime (`@rive-app/webgl2-threads`) and the Rive CLI, today. Script fetch is coming soon to every Rive runtime. See [Script fetch](#script-fetch). |
+| Which runtimes support script fetch? | The web runtime (`@rive-app/webgl2`) and the Rive CLI, today. Script fetch is coming soon to every Rive runtime. See [Script fetch](#script-fetch). |
 | What can a script read? | The View Model data your app binds to its file, the input that reaches the Rive view, and the current time. With script fetch on, it can also read the responses from the hosts you allow. See [Recommendations for apps that handle sensitive data](#recommendations-for-apps-that-handle-sensitive-data). |
 | Can a file open a URL? | **Not by default.** Apple and Android runtimes do not open URLs from a file, and the web runtime does so only if you turn it on. See [Open URL events](#open-url-events). |
 | Can a file navigate the app? | **No.** Your code decides what to do with events and View Model values. See [Navigation](#navigation). |
@@ -221,14 +221,13 @@ Script fetch is available today in the web runtime and the Rive CLI. It's coming
 
 | Runtime | How to turn it on |
 |---|---|
-| Web | Use [`@rive-app/webgl2-threads`](https://www.npmjs.com/package/@rive-app/webgl2-threads) on a [cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) page, and call [`RuntimeLoader.setScriptFetch()`](/runtimes/web/rive-parameters#runtimeloader). |
+| Web | Use [`@rive-app/webgl2`](https://www.npmjs.com/package/@rive-app/webgl2) and call [`RuntimeLoader.setScriptFetch()`](/runtimes/web/script-fetch). |
 | Rive CLI | Pass [`--allow-net`](/cli/reference/commands#other). It works on macOS and Windows. |
 | Apple, Android, and other runtimes | Coming soon |
 
 Once script fetch is on, the runtime checks every request against these rules:
 
 - `https:` URLs only, to host names. No IP addresses, no `localhost`, no one-word names, and no names that end in `.local`, `.internal`, `.lan`, `.localdomain`, or `.home.arpa`.
-- No requests to Rive's own servers.
 - No cookies, saved credentials, or cache. Scripts can't set headers such as `Cookie`, `Host`, `Origin`, or `Referer`. A script can send its own `Authorization` header.
 - Up to 8 requests at a time per file, and more wait their turn. A file with both AnimaScript and Luau scripts gets 8 for each. Request bodies can be up to 8 MiB, and responses up to 16 MiB by default. Requests time out after 30 seconds by default, and after 60 seconds at most.
 - Outside the browser, requests follow redirects, and every hop passes these rules. On the web, a redirect fails the request.

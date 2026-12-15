@@ -1,0 +1,60 @@
+By default, scripts' requests leave from your page with the browser's `fetch()`. With `proxyUrl`, the runtime loads a proxy page in a hidden, sandboxed iframe and sends each request to it instead. There are several benefits to this approach:
+
+- Servers see the proxy's origin, not your page's.
+- Requests to your own site come from the proxy's origin, so they get no same-origin access and need CORS like any other server.
+- Your page's CSP needs only `frame-src` for the proxy, instead of `connect-src` for every data source.
+- You have one place to log, limit, block, or reroute what scripts fetch.
+
+The runtime still checks every request, and the URL the proxy reports for each response, against `allowedHosts`.
+
+### Example page
+
+The steps below can help with setting up your own proxy page to serve fetch requests through.
+
+<Steps>
+  <Step>
+    Copy the [reference proxy page](https://github.com/rive-app/rive-wasm/tree/master/js/examples/script_fetch_proxy) and set `PAGE_ORIGINS` in `proxy.js` to the origins of the pages that use it.
+  </Step>
+  <Step>
+    Host the proxy on a separate domain, not a subdomain of your site, with the headers below.
+  </Step>
+  <Step>
+    Allow the proxy's origin in your page's CSP `frame-src`.
+  </Step>
+  <Step>
+    Pass the proxy's address as `proxyUrl` when setting up fetch options in your web application code:
+
+    ```javascript
+    RuntimeLoader.setScriptFetch({
+      proxyUrl: "https://rive-proxy.example.net/",
+      allowedHosts: ["api.example.com"],
+    });
+    ```
+  </Step>
+</Steps>
+
+### Proxy headers
+
+Send these headers with every response from the proxy's domain. They control which pages can embed the proxy and what the proxy can reach:
+
+| Header | Value | Why |
+|---|---|---|
+| `Content-Security-Policy` | `default-src 'none'; script-src 'self'; connect-src https:; frame-ancestors https://www.example.com` | Only your pages can embed the proxy, and it can only fetch `https:` URLs. Replace the `frame-ancestors` value with your page's origin. |
+| `Permissions-Policy` | `local-network=(), loopback-network=(), local-network-access=()` | Keeps requests off the viewer's local network. |
+| `Referrer-Policy` | `no-referrer` | Keeps the proxy's URL out of the requests it sends. |
+| `Cross-Origin-Embedder-Policy` | `require-corp` | Needed if your page is [cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated), since such a page only embeds frames that send both of these headers. |
+| `Cross-Origin-Resource-Policy` | `cross-origin` | Needed if your page is cross-origin isolated. |
+
+<Warning>
+  A proxy on your page's own origin isn't isolated from your page, and the runtime logs a warning. Host it on a separate domain.
+</Warning>
+
+### Troubleshooting the proxy
+
+The runtime waits up to 10 seconds for the proxy page to load and answer its first message. If it doesn't, pending requests fail and the runtime removes the iframe. The next request tries again with a new iframe.
+
+If requests keep failing, check the browser console for a blocked frame. Common causes are:
+
+- A header from the table above is missing.
+- Your page's origin isn't listed in `PAGE_ORIGINS` in `proxy.js`, or in the proxy's `frame-ancestors`.
+- Your page's CSP doesn't allow the proxy's origin in `frame-src`.
