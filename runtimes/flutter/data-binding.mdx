@@ -271,6 +271,22 @@ if (renderImage != null) {
 imageProperty.value = null;
 ```
 
+From `rive` `0.15.0`, if your app already holds a decoded `dart:ui` `Image`, for example from an `ImageProvider` or `Picture.toImage`, use `makeImageFromUiImage` instead of encoding it back to bytes:
+
+```dart
+// uiImage is a dart:ui Image your app already holds
+final renderImage = await Factory.rive.makeImageFromUiImage(uiImage);
+
+// Rive keeps its own handle, so dispose yours when you no longer need it
+uiImage.dispose();
+
+if (renderImage != null) {
+    imageProperty.value = renderImage;
+}
+```
+
+`Factory.flutter` draws the image directly. `Factory.rive` reads its pixels back from Flutter and uploads them, so for encoded bytes `decodeImage` is the better call.
+
 <Lists />
 
 <Demos examples={['dataBindingLists']} runtime="flutter" />
