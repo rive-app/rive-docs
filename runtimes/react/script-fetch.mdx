@@ -1,0 +1,57 @@
+---
+title: "Fetch"
+description: "Let scripts in your Rive files send HTTPS requests from the React runtime."
+---
+
+import Options from "/snippets/runtimes/script-fetch/options.mdx"
+import Security from "/snippets/runtimes/script-fetch/security.mdx"
+import SafeUse from "/snippets/runtimes/script-fetch/safe-use.mdx"
+import Proxy from "/snippets/runtimes/script-fetch/proxy.mdx"
+
+The React runtime can let [scripts](/scripting) in your Rive files call [`fetch()`](/scripting/security#script-fetch), so a file can load live data such as prices, scores, images, or even other Rive files, without your app passing every value through [Data Binding](/runtimes/react/data-binding). It's available in [`@rive-app/react-webgl2`](https://www.npmjs.com/package/@rive-app/react-webgl2) `4.44.0+` once you opt in via API.
+
+<Warning>
+  Fetch in scripts is experimental. The API may change in a minor release without a major version bump.
+</Warning>
+
+## Enabling fetch in scripts
+
+Call `RuntimeLoader.setScriptFetch()` with a [`ScriptFetchOptions`](#scriptfetchoptions) object listing the fetch sources your files need. The setting applies to every Rive file on the page, so call it once, outside your components.
+This means your web application defines what sources your Rive file is allowed to fetch from, so fetch calls to hosts outside `allowedHosts` are blocked.
+
+
+```jsx highlight={3-6}
+import { useRive, RuntimeLoader } from '@rive-app/react-webgl2';
+
+// ScriptFetchOptions
+RuntimeLoader.setScriptFetch({
+  allowedHosts: ['api.example.com'],
+});
+
+export default function Scoreboard() {
+  const { RiveComponent } = useRive({
+    src: 'scoreboard.riv',
+    stateMachine: 'State Machine 1',
+    autoplay: true,
+    autoBind: true,
+  });
+
+  return <RiveComponent />;
+}
+```
+
+For an example of a script that calls `fetch()` and uses the response, see the [`loadImage` example](/scripting/api-reference/interfaces/context#loadimage) in the scripting API reference.
+
+<Options />
+
+## How fetch in scripts is secured
+
+<Security />
+
+## Enabling fetch in scripts safely
+
+<SafeUse />
+
+## Routing requests through a proxy iframe
+
+<Proxy />

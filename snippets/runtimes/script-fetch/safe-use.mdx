@@ -1,0 +1,6 @@
+- **Turn it on only for files you trust.** Any script in any file on the page can send what it reads, such as View Model data your app binds, to the hosts it can reach.
+- **List the exact hosts your files need.** Avoid `"*"`. Use `"*.example.com"` only when you control every subdomain.
+- **Name your own host only when a file needs it.** Without a proxy, requests to your own host come from your page's origin, so your own APIs treat them as coming from your site, though without cookies.
+- **Keep secrets out of files.** Anyone can read a key stored in a file or a script. Have scripts call your own backend, and let the backend add the key.
+- **Set `maxResponseBytes` to what your files need.** Several whole responses can be held in the runtime's memory at once, and running out of memory can stop the runtime.
+- **Allow the hosts in your page's CSP.** Without a proxy, requests leave from your page, so your [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) needs `connect-src` for each host.

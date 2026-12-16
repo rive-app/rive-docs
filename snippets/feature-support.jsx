@@ -54,6 +54,8 @@ export const FeatureSupportGroup = ({
     ]
 
     const featuresInOrder = [
+        "scriptFetch",
+        "animaScript",
         "layerMasks",
         "bitmapCache",
         "artboardFills",
@@ -70,7 +72,6 @@ export const FeatureSupportGroup = ({
         "globalViewModels",
         "dataBindingFonts",
         "semantics",
-        "animaScript",
         "scripting",
         "dataBindingListsImagesArtboards",
         "rightToLeftLayoutsText",
@@ -353,6 +354,27 @@ export const FeatureSupportGroup = ({
                 cpp: { supported: true, description: "Supported" },
                 unity: { supported: true, version: "0.5.2-exp.8" },
                 unreal: { supported: true, version: "0.4.26" }
+            }
+        },
+        scriptFetch: {
+            title: "Fetch in scripts",
+            runtimes: {
+                webCanvas: { supported: false, description: "Not supported" },
+                webCanvasLite: { supported: false, description: "Not supported" },
+                webWebGL: { supported: false, description: "Not supported" },
+                webWebGL2: { supported: true, version: "2.60.0" },
+                reactCanvas: { supported: false, description: "Not supported" },
+                reactCanvasLite: { supported: false, description: "Not supported" },
+                reactWebGL: { supported: false, description: "Not supported" },
+                reactWebGL2: { supported: true, version: "4.44.0" },
+                reactNative: { supported: false, description: "Coming soon" },
+                reactNativeLegacy: { supported: false, description: "Not supported" },
+                flutter: { supported: false, description: "Coming soon" },
+                apple: { supported: false, description: "Coming soon" },
+                android: { supported: false, description: "Coming soon" },
+                cpp: { supported: true, description: "Supported" },
+                unity: { supported: false, description: "Coming soon" },
+                unreal: { supported: false, description: "Coming soon" }
             }
         },
         globalViewModels: {
