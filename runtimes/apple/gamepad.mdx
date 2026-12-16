@@ -16,6 +16,7 @@ Rive has built-in support for game controllers from Apple's [Game Controller](ht
 
 - Input goes to the `Rive` object's state machine. `Rive` objects that share a state machine also share its connections.
 - A connection lasts until you disconnect it or the state machine deallocates, whether or not a view is showing the graphic. A view showing the graphic redraws as input arrives, unless it's paused.
+- Gamepad events go to the element that has [focus](/runtimes/apple/focus), then up through its parents, so a Gamepad listener's target needs a [focus node](/editor/accessibility/focus#making-an-element-focusable). When nothing has focus, only scripts receive them.
 - Connecting and disconnecting fire the listener's **Connected** and **Disconnected** inputs. A button that's already held when you connect reaches the state machine as held.
 - A controller or source connected to several state machines is read once and its input is shared. Rive stops reading it when the last state machine disconnects or deallocates.
 
@@ -198,7 +199,7 @@ final class TouchGamepad: Gamepad.Device {
 }
 ```
 
-Your overlay's controls call `setA(pressed:)` and `setStick(x:y:)` as the player touches them, such as from a `DragGesture` with a `minimumDistance` of `0`. SwiftUI and UIKit coordinates grow downward, like the standard layout, so pass a stick's y offset as it is.
+Your overlay's controls call `setA(pressed:)` and `setStick(x:y:)` as the player touches them, such as from a `DragGesture` with a `minimumDistance` of `0`. Convert the stick's touch offset to the axis range first: divide it by the stick's radius, and if the result is longer than 1, scale it back to a length of 1. SwiftUI and UIKit coordinates grow downward, like the standard layout, so don't flip y.
 
 Connect the device while the overlay is on screen, and disconnect it when the overlay goes away:
 
