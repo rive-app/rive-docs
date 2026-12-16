@@ -1,4 +1,4 @@
-Set `RuntimeLoader.setScriptFetch(false)` to turn script fetch off again. Passing `true` turns it on with the default options, which let scripts reach every public host except your page's own. For security, call `setScriptFetch()` with `allowedHosts`, as above.
+Call `RuntimeLoader.setScriptFetch(false)` to turn it off again. Passing `true` turns it on with the default options, which let scripts reach every public host except your page's own. Prefer passing `allowedHosts`, as above.
 
 ### `ScriptFetchOptions`
 
@@ -6,7 +6,7 @@ The options object you pass to `setScriptFetch()`. Every option is optional.
 
 | Option | Description | Default |
 |---|---|---|
-| `allowedHosts` | Hosts scripts can fetch from: an exact host (`"api.example.com"`), any subdomain (`"*.example.com"`, which doesn't match `example.com`), or any host (`"*"`). An empty array allows none. | Every host |
+| `allowedHosts` | Hosts scripts can fetch from: an exact host (`"api.example.com"`), any subdomain (`"*.example.com"`, which doesn't match `example.com`), or any host (`"*"`). Use host names only, with no scheme, port, or path. An empty array allows none. | Every host except your page's own |
 | `proxyUrl` | Address of a proxy page that requests go through instead of your page. See [Routing requests through a proxy iframe](#routing-requests-through-a-proxy-iframe). | None |
 | `maxResponseBytes` | Largest response body, in bytes, that a script can read whole. `0` keeps the default. | 16 MiB |
 

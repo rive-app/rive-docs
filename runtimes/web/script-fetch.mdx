@@ -11,7 +11,7 @@ import Proxy from "/snippets/runtimes/script-fetch/proxy.mdx"
 The Web (JS) runtime can let [scripts](/scripting) in your Rive files call [`fetch()`](/scripting/security#script-fetch), so a file can load live data such as prices, scores, images, or even other Rive files, without your page passing every value through [Data Binding](/runtimes/web/data-binding). It's available in [`@rive-app/webgl2`](https://www.npmjs.com/package/@rive-app/webgl2) `2.60.0+` once you opt in via API.
 
 <Warning>
-  Script fetch is experimental. The API may change in a minor release without a major version bump.
+  Fetch in scripts is experimental. The API may change in a minor release without a major version bump.
 </Warning>
 
 ## Enabling fetch in scripts
@@ -35,6 +35,8 @@ const rive = new Rive({
   autoBind: true,
 });
 ```
+
+For an example of a script that calls `fetch()` and uses the response, see the [`loadImage` example](/scripting/api-reference/interfaces/context#loadimage) in the scripting API reference.
 
 <Options />
 

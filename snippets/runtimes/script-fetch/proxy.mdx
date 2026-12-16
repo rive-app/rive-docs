@@ -1,4 +1,4 @@
-By default, scripts' requests leave from your page with the browser's `fetch()`. With `proxyUrl`, the runtime loads a proxy page in a hidden, sandboxed iframe and sends each request to it instead. There are several benefits to this approach:
+By default, scripts' requests leave from your page with the browser's `fetch()`. With `proxyUrl`, the runtime loads a proxy page in a hidden, sandboxed iframe and sends each request to it instead. With a proxy:
 
 - Servers see the proxy's origin, not your page's.
 - Requests to your own site come from the proxy's origin, so they get no same-origin access and need CORS like any other server.
@@ -9,7 +9,7 @@ The runtime still checks every request, and the URL the proxy reports for each r
 
 ### Example page
 
-The steps below can help with setting up your own proxy page to serve fetch requests through.
+To set up your own proxy page:
 
 <Steps>
   <Step>
