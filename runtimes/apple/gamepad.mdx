@@ -1,0 +1,233 @@
+---
+title: "Gamepad Input"
+description: "Send input from game controllers and custom sources, such as a touch overlay, to your Rive graphics in the Apple runtime."
+---
+
+import { UseCase } from '/snippets/use-case.mdx'
+import { Demos } from '/snippets/demos.jsx'
+
+With the Swift Concurrency API, you can send gamepad input to a state machine, so players can drive your graphic with a controller's buttons and sticks.
+
+To react to that input in your file, add a [Gamepad listener](/editor/state-machine/listeners#gamepad) to a state machine. Scripts can receive gamepad events too.
+
+Rive has built-in support for game controllers from Apple's [Game Controller](https://developer.apple.com/documentation/gamecontroller) framework, including the Siri Remote. You can also [create your own gamepad](#creating-a-custom-gamepad), such as an on-screen touch overlay. Nothing connects automatically: you connect each controller or custom gamepad to a `Rive` object, and disconnect it when you're done.
+
+## How input reaches the graphic
+
+- Input goes to the `Rive` object's state machine. `Rive` objects that share a state machine also share its connections.
+- A connection lasts until you disconnect it or the state machine deallocates, whether or not a view is showing the graphic. A view showing the graphic redraws as input arrives, unless it's paused.
+- Gamepad events go to the element that has [focus](/runtimes/apple/focus), then up through its parents, so a Gamepad listener's target needs a [focus node](/editor/accessibility/focus#making-an-element-focusable). When nothing has focus, only scripts receive them.
+- Connecting and disconnecting fire the listener's **Connected** and **Disconnected** inputs. A button that's already held when you connect reaches the state machine as held.
+- A controller or source connected to several state machines is read once and its input is shared. Rive stops reading it when the last state machine disconnects or deallocates.
+
+## Connecting a game controller
+
+Rive supports `GCController` directly, so you don't need to [create a custom gamepad](#creating-a-custom-gamepad) for one. Rive reads the controller's buttons, direction pad, thumbsticks, and triggers, and reports them with the [standard layout](#standard-layout). To connect a `GCController`, pass it to `connect(_:microGamepad:)` on your `Rive` object. To disconnect it, pass it to `disconnect(_:)`.
+
+Controllers can connect and disconnect at any time, so observe the `GameController` notifications and connect any controllers already present.
+
+<UseCase title="Gamepad service">
+  Players can pair a controller before your graphic loads, or switch controllers mid-game. A `GamepadService` class in your app keeps every controller connected to your `Rive` object as controllers come and go. It isn't part of the Rive runtime, so adapt it to your app.
+</UseCase>
+
+```swift GamepadService.swift highlight={18,22,27}
+import GameController
+import RiveRuntime
+
+@MainActor
+final class GamepadService {
+    private let rive: Rive
+    private var observers: [NSObjectProtocol] = []
+
+    init(rive: Rive) {
+        self.rive = rive
+
+        // Observe before listing current controllers, so one that connects
+        // in between isn't missed.
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: .GCControllerDidConnect, object: nil, queue: .main) { [weak self] notification in
+                guard let controller = notification.object as? GCController else { return }
+                MainActor.assumeIsolated { self?.rive.connect(controller) }
+            },
+            center.addObserver(forName: .GCControllerDidDisconnect, object: nil, queue: .main) { [weak self] notification in
+                guard let controller = notification.object as? GCController else { return }
+                MainActor.assumeIsolated { self?.rive.disconnect(controller) }
+            },
+        ]
+
+        for controller in GCController.controllers() {
+            rive.connect(controller)
+        }
+    }
+
+    deinit {
+        observers.forEach(NotificationCenter.default.removeObserver)
+    }
+}
+```
+
+Create your service as soon as you have a `Rive` object, and keep a reference to it:
+
+```swift
+let rive = try await Rive(file: file)
+let gamepadService = GamepadService(rive: rive)
+```
+
+<Warning>
+  Connecting a controller replaces the value change handlers on its buttons, direction pad, and thumbsticks. Disconnecting it from its last state machine clears them. Don't set your own handlers on a connected controller, and leave its `handlerQueue` as the main queue, which is the default.
+</Warning>
+
+### Siri Remote
+
+On tvOS, the Siri Remote connects as a controller with only a micro gamepad profile. Rive reports its buttons as:
+
+| Remote button | Standard button |
+| --- | --- |
+| Select | 0 |
+| Play/Pause | 2 |
+| Menu (Back) | 9 |
+
+The `microGamepad` parameter of `connect(_:microGamepad:)` chooses how Rive reports the remote's touch surface:
+
+| Option | Reports the touch surface as |
+| --- | --- |
+| `.dpad` (default) | The direction pad, buttons 12 to 15 |
+| `.thumbstick` | The left thumbstick, axes 0 and 1 |
+| `.both` | Both at once |
+
+Use `.thumbstick` when your graphic steers with the remote, such as moving a character with a swipe:
+
+```swift
+rive.connect(controller, microGamepad: .thumbstick)
+```
+
+A direction ring, as on the 2021 Siri Remote, always reports as the direction pad, and Select is then its center. While a controller is connected to any state machine, connecting it to another keeps its existing setting.
+
+### Home button
+
+The system usually handles a controller's home button itself. To send its presses to your graphic as button 16, turn that off with the button's `preferredSystemGestureState`. See Apple's [GCControllerElement documentation](https://developer.apple.com/documentation/gamecontroller/gccontrollerelement/preferredsystemgesturestate).
+
+## Standard layout
+
+`Gamepad.Layout.standard` follows the [W3C standard gamepad](https://www.w3.org/TR/gamepad/#remapping), with the triggers also reported as axes. It matches the **Standard** mapping in the editor's Gamepad listener.
+
+| Button | Control |
+| --- | --- |
+| 0 to 3 | A, B, X, Y |
+| 4, 5 | Left and right shoulder |
+| 6, 7 | Left and right trigger |
+| 8, 9 | Options and menu |
+| 10, 11 | Left and right thumbstick press |
+| 12 to 15 | Direction pad up, down, left, right |
+| 16 | Home |
+
+| Axis | Control |
+| --- | --- |
+| 0, 1 | Left thumbstick x and y |
+| 2, 3 | Right thumbstick x and y |
+| 4, 5 | Left and right trigger |
+
+Button values go from `0` (released) to `1` (fully pressed). Thumbstick axes go from `-1` to `1` and are positive right and down. Trigger axes go from `0` to `1`.
+
+## Creating a custom gamepad
+
+Any source of input can act as a gamepad, such as an on-screen touch overlay, a network connection, or a test double. Conform a class to `Gamepad.Device`, then pass it to `connect(_:)` and `disconnect(_:)` on your `Rive` object.
+
+A device has three requirements:
+
+- `layout`: The buttons and axes it reports. Use `.standard` unless your device needs [its own layout](#custom-layouts). The layout must not change once the device is connected.
+- `startUpdates(_:)`: Rive calls this when the device's first state machine connects. Rive treats every button and axis as being at `0`. Before returning, call the handler with any that aren't. After that, call it whenever input changes, with only the buttons and axes that changed.
+- `stopUpdates()`: Rive calls this when the last state machine disconnects or deallocates. Don't call the handler after this returns. A stopped device can start again later.
+
+Rive keeps a strong reference to a device while it's connected.
+
+<UseCase title="Touch overlay">
+  On iPhone, players don't always have a controller. A touch overlay with a thumbstick and an A button lets them play the same graphic that a controller drives. Because the overlay uses the standard layout, Gamepad listeners set up for a controller's left thumbstick and A button respond to it unchanged. The `TouchGamepad` class below isn't part of the Rive runtime, so adapt it to your app.
+</UseCase>
+
+First, create the device. It stores the handler while started and reports each change from the overlay's controls:
+
+```swift highlight={3,20,25,31,45}
+@MainActor
+final class TouchGamepad: Gamepad.Device {
+    let layout = Gamepad.Layout.standard
+
+    private var handler: (@MainActor ([Gamepad.Change]) -> Void)?
+    private var isPressingA = false
+    private var stickX: Float = 0
+    private var stickY: Float = 0
+
+    func startUpdates(_ handler: @escaping @MainActor ([Gamepad.Change]) -> Void) {
+        self.handler = handler
+        var held: [Gamepad.Change] = []
+        if isPressingA {
+            held.append(.button(0, value: 1))
+        }
+        if stickX != 0 || stickY != 0 {
+            held += [.axis(0, value: stickX), .axis(1, value: stickY)]
+        }
+        if !held.isEmpty {
+            handler(held)
+        }
+    }
+
+    func stopUpdates() {
+        handler = nil
+    }
+
+    func setA(pressed: Bool) {
+        guard pressed != isPressingA else { return }
+        isPressingA = pressed
+        handler?([.button(0, value: pressed ? 1 : 0)])
+    }
+
+    func setStick(x: Float, y: Float) {
+        var changes: [Gamepad.Change] = []
+        if x != stickX {
+            stickX = x
+            changes.append(.axis(0, value: x))
+        }
+        if y != stickY {
+            stickY = y
+            changes.append(.axis(1, value: y))
+        }
+        if !changes.isEmpty {
+            handler?(changes)
+        }
+    }
+}
+```
+
+Your overlay's controls call `setA(pressed:)` and `setStick(x:y:)` as the player touches them, such as from a `DragGesture` with a `minimumDistance` of `0`. Convert the stick's touch offset to the axis range first: divide it by the stick's radius, and if the result is longer than 1, scale it back to a length of 1. SwiftUI and UIKit coordinates grow downward, like the standard layout, so don't flip y.
+
+Connect the device while the overlay is on screen, and disconnect it when the overlay goes away:
+
+```swift
+let gamepad = TouchGamepad()
+rive.connect(gamepad)
+
+// When the overlay goes away:
+rive.disconnect(gamepad)
+```
+
+The touch overlay and game controllers can be connected at the same time. Each one reaches the state machine as a separate gamepad.
+
+### Custom layouts
+
+If your device doesn't fit the standard layout, create a `Gamepad.Layout` with the `.unknown` mapping and your own button and axis counts. In the editor, pick its buttons and axes with the Gamepad listener's **Index** mapping.
+
+```swift
+// A pair of foot pedals, as buttons 0 and 1.
+let layout = try Gamepad.Layout(mapping: .unknown, buttonCount: 2, axisCount: 0)
+```
+
+A layout can have at most `Gamepad.maximumButtonCount` (32) buttons and `Gamepad.maximumAxisCount` (16) axes. Over either, the initializer throws a `GamepadError`.
+
+Rive drops any change outside the device's layout, and debug builds stop with an assertion failure.
+
+## Example files
+
+To try your own app against files that already have Gamepad listeners, open one of these in the editor:
+
+<Demos examples={["gamepadListeners", "gamepadRadialMenu", "gamepadGame"]} />
