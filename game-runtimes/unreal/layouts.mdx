@@ -1,0 +1,55 @@
+---
+title: "Layouts"
+description: "Control how an artboard fits and aligns inside a Rive widget in Unreal."
+---
+
+import FitMode from '/snippets/runtimes/layouts/fit-mode.mdx'
+import Alignment from "/snippets/runtimes/layouts/alignment.mdx"
+
+For more information on creating Rive layouts, see the [editor documentation](/editor/layouts/layouts-overview).
+
+<FitMode />
+
+<Alignment />
+
+## Applying fit and alignment
+
+<Steps>
+  <Step>
+    Open your widget in the UMG Designer and select the Rive widget.
+  </Step>
+  <Step>
+    Expand **Rive Descriptor** in the **Details** panel.
+  </Step>
+  <Step>
+    Set **Fit Type** and **Alignment**.
+  </Step>
+</Steps>
+
+<Frame>
+  <img
+    src="/images/unreal/rive-widget-fit-alignment.png"
+    alt="The Rive Descriptor section of a Rive widget's Details panel, with the Fit Type and Alignment dropdowns highlighted"
+  />
+</Frame>
+
+The widget takes its size from its UMG layout, such as its slot in a canvas panel. To compare fits and alignments on your file before you set them, use the **Fit** and **Alignment** pills in the [Rive File Editor](/game-runtimes/unreal/exploring-rive-files#changing-how-the-preview-is-displayed).
+
+A [Rive render target](/game-runtimes/unreal/in-world-textures) has the same **Rive Descriptor** settings.
+
+## Changing fit at runtime
+
+A Rive widget's **Rive Descriptor** is read-only in Blueprints. To change the fit or alignment while the game runs, get the widget's **Rive Descriptor**, change its **Fit Type** or **Alignment**, and pass it to **Set Rive Descriptor**.
+
+<Note>
+  **Set Rive Descriptor** creates a new artboard from the descriptor, so its state machine starts from the beginning. If you set a view model on the artboard yourself, set it again on the new one.
+</Note>
+
+## Responsive Layouts
+
+The **Layout** fit resizes the artboard to fill the widget, using the layouts in the file. The artboard must be designed with layouts for this to work.
+
+Two more **Rive Descriptor** settings apply only to the **Layout** fit:
+
+- **Scale Factor** scales the artboard's content. At 1.0, one artboard unit is one widget unit. Values above 1.0 make the content larger, and values below 1.0 make it smaller.
+- **Scale Layout by DPI** multiplies **Scale Factor** by the UMG DPI scale, so the content keeps its size relative to the rest of your UI at any resolution.
