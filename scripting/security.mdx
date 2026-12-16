@@ -228,6 +228,7 @@ Script fetch is available today in the web runtime and the Rive CLI. It's coming
 Once script fetch is on, the runtime checks every request against these rules:
 
 - `https:` URLs only, to host names. No IP addresses, no `localhost`, no one-word names, and no names that end in `.local`, `.internal`, `.lan`, `.localdomain`, or `.home.arpa`.
+- No requests to Rive's own servers, except Rive's public API and files hosts.
 - No cookies, saved credentials, or cache. Scripts can't set headers such as `Cookie`, `Host`, `Origin`, or `Referer`. A script can send its own `Authorization` header.
 - Up to 8 requests at a time per file, and more wait their turn. A file with both AnimaScript and Luau scripts gets 8 for each. Request bodies can be up to 8 MiB, and responses up to 16 MiB by default. Requests time out after 30 seconds by default, and after 60 seconds at most.
 - Outside the browser, requests follow redirects, and every hop passes these rules. On the web, a redirect fails the request.
