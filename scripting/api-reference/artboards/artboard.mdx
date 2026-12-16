@@ -98,6 +98,13 @@ function init(self: RenderInstances, context: Context): boolean
 
   return true
 end
+-- call self.instance:advance() in advance to handover animation from instance else it won't work
+function advance(self:RenderInstances, seconds:number): boolean
+  if self.instance then
+  self.instance:advance(seconds) 
+  end
+  return true
+end
 
 function draw(self: RenderInstances, renderer: Renderer)
   local instance = self.instance
@@ -114,6 +121,7 @@ return function(): Node<RenderInstances>
     character = late(),
     instance = nil,
     init = init,
+    advance = advance,
     draw = draw,
   }
 end
