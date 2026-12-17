@@ -147,7 +147,7 @@ function pointerDown(self: PaintInstance, event: PointerEvent)
   if self.instance then
     local myPath = self.instance:node('MyPath')
     if myPath then
-      local path = myPath:asPath()
+      local path = myPath:asPath() -- returns empty unless self.intance:advance() has run once somewhere either in init, advance or update.
       if path then
         local cmd: PathCommand = path[1]
         print(cmd.type) -- moveTo
