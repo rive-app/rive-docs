@@ -411,7 +411,7 @@ export const FeatureSupportGroup = ({
                 reactWebGL2: { supported: true, version: "4.31.0+" },
                 reactNative: { supported: false, description: "Coming soon" },
                 reactNativeLegacy: { supported: false, description: "Not supported" },
-                flutter: { supported: false, description: "Coming soon" },
+                flutter: { supported: true, version: "0.14.10+" },
                 apple: { supported: true, version: "6.28.0+" },
                 android: { supported: true, version: "11.13.0+" },
                 cpp: { supported: true, description: "Supported" },
