@@ -14,6 +14,7 @@ import ReadingAndWritingProperties from "/snippets/runtimes/data-binding/reading
 import NestedPropertyPaths from "/snippets/runtimes/data-binding/nested-property-paths.mdx"
 import Observability from "/snippets/runtimes/data-binding/observability.mdx"
 import Images from "/snippets/runtimes/data-binding/images.mdx"
+import Fonts from "/snippets/runtimes/data-binding/fonts.mdx"
 import Lists from "/snippets/runtimes/data-binding/lists.mdx"
 import Artboards from "/snippets/runtimes/data-binding/artboards.mdx"
 import Enums from "/snippets/runtimes/data-binding/enums.mdx"
@@ -286,6 +287,26 @@ if (renderImage != null) {
 ```
 
 `Factory.flutter` draws the image directly. `Factory.rive` reads its pixels back from Flutter and uploads them, so for encoded bytes `decodeImage` is the better call.
+
+<Fonts />
+
+Font properties require `rive` `0.14.10` or later.
+
+```dart
+// Access the font property by path on a ViewModelInstance object
+final fontProperty = viewModelInstance.font('my_font')!; // font property named "my_font"
+
+// Create a Font
+final font = await Factory.rive.decodeFont(bytes); // use `Factory.flutter` if you're using the Flutter renderer
+
+// If the font is valid, update the font property value
+if (font != null) {
+    fontProperty.value = font;
+}
+
+// You can also set the font property to null to clear it
+fontProperty.value = null;
+```
 
 <Lists />
 
