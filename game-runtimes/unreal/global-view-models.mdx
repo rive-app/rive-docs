@@ -1,0 +1,121 @@
+---
+title: "Global View Models"
+description: "Read, replace and share a file's Global View Models from Blueprint or C++."
+---
+
+A Global View Model holds values that any Artboard in a Rive file can bind to, such as a theme, a locale or settings. You mark a View Model as global in the editor. See [Global View Model instances](/editor/data-binding/view-models#global-view-model-instances).
+
+In Unreal, each Artboard instance has its own instance of every Global View Model. That instance is shared by the Artboard's State Machines and its Components. Two widgets that show the same file start with separate defaults, so to share values between them, see [Sharing a Global View Model](#sharing-a-global-view-model).
+
+## Default instances
+
+With **Auto Bind Default View Model** on, which is the default, the plugin creates a default instance of each Global View Model when it creates the Artboard. This includes Artboards that have no View Model of their own, as long as the file has Global View Models.
+
+With **Auto Bind Default View Model** off, the slots stay empty until you call **Set View Model** or **Set Global View Model**.
+
+To list a file's Global View Models, call **Get Global View Model Names** on the **Rive File**. Names are case-sensitive, so `theme` doesn't match a Global View Model named `Theme`.
+
+<Tabs>
+  <Tab title="Blueprint">
+    <img src="/images/unreal/GlobalViewModelsListNames.png" alt="Get Global View Model Names on a Rive File" width="506" />
+  </Tab>
+  <Tab title="C++">
+    ```cpp
+    TArray<FString> Names = RiveFile->GetGlobalViewModelNames();
+    ```
+  </Tab>
+</Tabs>
+
+## Reading a Global View Model
+
+Call **Get Global View Model** on the **Artboard** with the Global View Model's name. From a Rive widget, get the Artboard with **Get Artboard** first.
+
+The node returns a **Rive View Model**. Read and write its properties by name with nodes such as **Get Number Value** and **Set Number Value**. A value you set reaches the Artboard and redraws it.
+
+<Tabs>
+  <Tab title="Blueprint">
+    <img src="/images/unreal/GlobalViewModelsRead.png" alt="Get Artboard, Get Global View Model and Set Number Value" width="1088" />
+  </Tab>
+  <Tab title="C++">
+    ```cpp
+    URiveArtboard* Artboard = RiveWidget->GetArtboard();
+    if (URiveViewModel* Theme = Artboard->GetGlobalViewModel(TEXT("Theme")))
+    {
+        Theme->SetNumberValue(TEXT("cornerRadius"), 12.f);
+    }
+    ```
+  </Tab>
+</Tabs>
+
+**Get Global View Model** returns the same object every time, until you set or clear that Global View Model. It returns null before the Artboard has bound, and for a name the file doesn't have.
+
+<Note>
+  The plugin asks for the current values when it first returns a Global View Model. Until they arrive, the getters return the file's defaults, so a read in the same frame as the first **Get Global View Model** can return a default instead of a changed value.
+</Note>
+
+## Replacing a Global View Model
+
+Put your own instance in place of the default with **Set Global View Model**. The Artboard's main View Model and its other Global View Models stay as they are.
+
+<Tabs>
+  <Tab title="Blueprint">
+    <Steps>
+      <Step>
+        Create an instance with the **Make View Model** node.
+      </Step>
+      <Step>
+        Call **Set Global View Model** on the Artboard with the Global View Model's name and the instance.
+      </Step>
+    </Steps>
+
+    <img src="/images/unreal/GlobalViewModelsSet.png" alt="Make View Model creating the Dark instance of Theme, passed to Set Global View Model" width="900" />
+  </Tab>
+  <Tab title="C++">
+    ```cpp
+    URiveViewModel* DarkTheme =
+        URiveFile::CreateViewModelByName(RiveFile, TEXT("Theme"), TEXT("Dark"));
+    Artboard->SetGlobalViewModel(TEXT("Theme"), DarkTheme);
+    ```
+  </Tab>
+</Tabs>
+
+The instance doesn't have to come from the same View Model. Any View Model with the properties the Artboard binds to works.
+
+To go back to the file's defaults, call **Clear Global View Model** with the name. The Artboard creates a new default instance.
+
+<Tabs>
+  <Tab title="Blueprint">
+    <img src="/images/unreal/GlobalViewModelsClear.png" alt="Clear Global View Model on an Artboard" width="520" />
+  </Tab>
+  <Tab title="C++">
+    ```cpp
+    Artboard->ClearGlobalViewModel(TEXT("Theme"));
+    ```
+  </Tab>
+</Tabs>
+
+**Set Global View Model** and **Clear Global View Model** return false and log an error for a name the file doesn't have.
+
+## Sharing a Global View Model
+
+To make several Artboards use the same values, set the same instance on each of them with **Set Global View Model**. You can also read one Artboard's instance with **Get Global View Model** and set it on the others. A change to the shared instance redraws every Artboard that uses it.
+
+<Tabs>
+  <Tab title="Blueprint">
+    <img src="/images/unreal/GlobalViewModelsShare.png" alt="Get Global View Model on one Artboard, passed to Set Global View Model on another" width="900" />
+  </Tab>
+  <Tab title="C++">
+    ```cpp
+    URiveViewModel* Theme = Artboard->GetGlobalViewModel(TEXT("Theme"));
+    OtherArtboard->SetGlobalViewModel(TEXT("Theme"), Theme);
+    ```
+  </Tab>
+</Tabs>
+
+Global View Models stay in place when you switch an Artboard's State Machine with **Set State Machine**.
+
+## Files imported with older plugin versions
+
+Files imported before the plugin supported Global View Models don't store which View Models are global. Reimport them.
+
+Until you do, the plugin finds out after the file loads. In that window, **Get Global View Model Names** returns an empty list and **Get Global View Model** returns null. **Set Global View Model** still works. In C++, check `URiveFile::AreGlobalViewModelNamesKnown()`, or wait for the file's `OnGlobalViewModelNamesKnown` event.
