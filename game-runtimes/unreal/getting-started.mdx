@@ -140,6 +140,19 @@ You can inspect the created widget by double-clicking it.
   />
 </Frame>
 
+### Handling pointer and touch input
+
+A Rive widget passes mouse and touch input to its artboard's State Machine, so the artboard's listeners respond to presses, drags and hovers.
+
+- **A press that lands on a listener goes to Rive only.** A finger that lands there stays with the widget until it lifts, even if it slides off the widget.
+- **A press that lands on an empty or transparent area goes on to the game.** A full-screen widget over a 3D scene still lets the player drag the camera wherever the artboard has no listener.
+- **Each finger is tracked separately.** One finger can use the menu while another drives the camera.
+- **A press the widget loses ends without firing.** If the widget is removed, its artboard is replaced, another widget takes the finger, or the app loses focus, the press ends without a pointer up or a click.
+
+<Note>
+  iOS and Android report a touch the system interrupts, for example by a notification or a gesture from the screen edge, to Unreal as a lift. The widget can't tell the two apart, so an interrupted touch counts as a release.
+</Note>
+
 ## 6) Create a Blueprint
 
 1. You can now use the widget in a blueprint just as you would any other widget.
