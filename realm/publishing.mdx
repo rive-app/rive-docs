@@ -1,0 +1,77 @@
+---
+title: "Publishing to Realm"
+description: "What each option means when you publish a file to Realm."
+---
+
+Your file goes live as soon as you publish it. Before you do, make sure it meets the [technical requirements](/realm/file-setup) and the [quality guidelines](/realm/quality-guidelines). The Rive team removes files that don't meet the guidelines.
+
+## Publishing your file
+
+<Steps>
+  <Step title="Publish to the web">
+    Publish your file as a web page, then open the link and play it from start to finish. Test it on every type of device you want to support. If you use the Rive CLI, see [Publishing CLI Projects](/cli/publishing).
+  </Step>
+  <Step title="Publish to Realm">
+    Once your file works on the web, follow the instructions on [Realm's publishing page](https://rive.app/realm/?view=make).
+  </Step>
+</Steps>
+
+## Publishing options
+
+### Controls
+
+For games, select every input method that someone can use to play from start to finish:
+
+- **Keyboard and mouse:** playable on a computer with a keyboard, a mouse, or both.
+- **Gamepad:** playable with a connected game controller.
+- **Touch:** playable on a phone or tablet, without a keyboard or mouse.
+
+<Warning>
+Don't select an input method unless you've tested your whole game with it.
+</Warning>
+
+### Screen
+
+**Screen** sets how your file fits the space Realm gives it.
+
+- **Fixed shape:** your file keeps the shape you drew. Realm scales it to fit and fills the space around it with black. Choose this if you designed for one size.
+- **Fills any screen:** your file gets the whole space, whatever its shape, and rearranges itself to fit. Choose this only if you built your file with [Layouts](/editor/layouts/layouts-overview).
+
+If you choose **Fills any screen**, check your file at these sizes first:
+
+- 390 × 844 (phone upright)
+- 844 × 390 (phone sideways)
+- 820 × 1180 (tablet upright)
+- 1180 × 820 (tablet sideways)
+- 1440 × 900 (desktop)
+
+At each size, nothing should be cut off, squeezed into a corner, too small to use, or overlapping.
+
+<Warning>
+If you select **Touch** in [Controls](#controls), your file must work at phone sizes, both upright and sideways. This applies to **Fixed shape** too: check that text is readable and buttons are big enough to tap once your file is scaled down.
+</Warning>
+
+### Cover
+
+The cover is what players see before they open your file, so choose one that shows your work at its best.
+
+- **Artboard snapshot:** a still image of one of your Artboards.
+- **Image:** an image from your file, or one you upload. Use a PNG, JPEG, or WebP up to 5 MB, between 240 and 4096 pixels on each side.
+- **Animated:** a Rive animation that plays when someone hovers over your tile. Use an Artboard from your file or upload a separate `.riv`. It can be up to 5 MB, must use AnimaScript for any scripts, and can't make network requests.
+
+Phones and tablets, and players who have turned on reduced motion, see a still image instead of an animated cover.
+
+#### Designing your cover
+
+Original artwork, a title screen, or a screenshot can all work well. For animated covers, gameplay is a good choice. AI-generated images are fine if they look crafted and stay true to your file.
+
+- Design for a square (1:1) shape.
+- Keep important text and imagery in the upper two-thirds. Realm shows text over the bottom of the cover.
+- Avoid text and very light colors in the lower third, so they don't compete with Realm's text.
+- Including your title is optional.
+
+![Two example cover layouts, with the title and key artwork in the upper area and the lower area kept free of text](/images/realm/cover-safe-area.png)
+
+### Network access
+
+If your scripts request data from the internet, list the sites they need. Realm blocks requests to any other site.
