@@ -13,7 +13,7 @@ access to parent and child nodes.
 The node’s children.
 ```lua highlight={5}
 if self.instance then
-  local node = self.instance:node('Hips')
+  local node = self.instance:node('Hips') -- returns nil if the node's name is not exported. Ensure to export name of node to have access
   if node then
     local hipsFirstChild = node.children[1]
     print(hipsFirstChild)
@@ -32,7 +32,7 @@ end
 The parent of the node, or nil if it has none.
 ```lua highlight={4}
 if self.instance then
-  local node = self.instance:node('Hips')
+  local node = self.instance:node('Hips') -- returns nil if the node's name is not exported. Ensure to export name of node to have access
   if node then
     local hipsParent = node.parent
     local m = Mat2D.withTranslation(100, 100)
@@ -71,7 +71,7 @@ Updates the node’s position, rotation, and scale from the given world
 transform.
 ```lua highlight={5}
 if self.instance then
-  local node = self.instance:node('Root')
+  local node = self.instance:node('Root') -- returns nil if the node's name is not exported. Ensure to export name of node to have access
   if node then
     local m = Mat2D.withTranslation(100, 100)
     node:decompose(m)
