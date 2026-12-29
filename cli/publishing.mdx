@@ -6,6 +6,7 @@ description: "Build, sign and host a CLI project as a page anyone can open, with
 
 `--publish=web` builds and signs a Rive project, and hosts it as a public page anyone
 can open: one URL playing the built `.riv`. `--publish` on its own writes a signed `.riv` to disk.
+To collect comments on a file, [share a presentation link](#sharing-a-presentation-link) instead.
 
 ```bash
 rive login                      # once per machine, the same session as --publish
@@ -157,6 +158,67 @@ come back. The CLI asks for confirmation unless `--yes` is passed; in CI, where 
 is no terminal to confirm on, set this flag.
 </Warning>
 
+## Sharing a presentation link
+
+`--publish=presentation` shares the project at a link for feedback. People who open it can
+play the file and change its data binding values. To comment, they sign in to Rive. They
+don't need access to the file in the Editor, and the link doesn't appear in any list on
+Rive Realm.
+
+The link belongs to a Rive file, so run
+[`rive push`](/cli/reference/project-config#pushing-to-a-rive-file) once first:
+
+```bash
+rive push myproject                            # once
+rive myproject --publish=presentation          # create the link
+
+# version 1, open to anyone with the link
+# https://rive.app/realm/posts/<id>
+```
+
+Publishing again sends a new version to the same link. If the link was off, publishing turns
+it back on.
+
+```bash
+rive myproject --list-published=presentation   # the link, its version, and how many comments it has
+rive myproject --unpublish=presentation        # turn the link off
+```
+
+### Choosing who can open the link
+
+`--access=` sets who can open the link. Without it, a new link is open to anyone who has it,
+and an existing link keeps its setting.
+
+| `--access=` | Who can open the link |
+|---|---|
+| `link` | Anyone with the link |
+| `workspace` | Members of the Workspace that owns the file, and people invited to the file |
+| `domain` | Anyone signed in to Rive with a verified email at the domain in `--access-domain=company.com` |
+| `password` | Anyone with the password |
+
+Every setting except `link` needs a [Voyager or Enterprise plan](https://rive.app/pricing).
+
+On macOS, the CLI asks for the password and doesn't show it as you type. On Windows and
+Linux, in CI, and with `--quiet` or `--format=json`, pipe the password in:
+
+```bash
+rive myproject --publish=presentation --access=password < password.txt
+```
+
+Setting a password again asks everyone for the new one.
+
+### Choosing which values people can change
+
+The **Controls** tab beside the file lists the properties of the main artboard's View Model,
+including the ones in nested View Models. If the View Model has more than one instance, people
+can switch between them.
+
+<Note>
+A presentation accepts AnimaScript only. If the project has Luau scripts, `rive port` converts
+them. Each publish counts against the [monthly allowance](/cli/monthly-allowance) of the
+Workspace that owns the file, and that Workspace's plan decides the watermark.
+</Note>
+
 ## Page expiry
 
 On some plans, a page may expire after its first publish. When a page
@@ -183,3 +245,8 @@ and its name frees up, so publishing the name again makes a new page at a new ur
 | `--list-published[=<target>]` | Where this project is published. Bare prints `local` and `web`; `web` lists every page in the Workspace |
 | `--unpublish=web` | Take the page down |
 | `--yes`, `-y` | Skip the `--unpublish=web` confirmation |
+| `--publish=presentation` | Create a [presentation link](#sharing-a-presentation-link), or send it a new version |
+| `--access=<who>` | Who can open the presentation link: `link`, `workspace`, `domain`, or `password` |
+| `--access-domain=<company.com>` | The email domain for `--access=domain` |
+| `--list-published=presentation` | The project's presentation link, its version, who can open it, and how many comments it has |
+| `--unpublish=presentation` | Turn the presentation link off |
