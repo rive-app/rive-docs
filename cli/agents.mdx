@@ -34,7 +34,7 @@ Each Rive project includes instructions that teach coding agents how to work wit
   </Step>
   <Step title="Describe what you want">
     Prompt the agent in plain language. It reads `AGENTS.md`, looks up the types it
-    needs with `rive docs` and `rive schema`, writes the RML and Luau, then checks the
+    needs with `rive docs` and `rive schema`, writes the RML and scripts, then checks the
     result with `rive <dir> --verify` and `rive inspect --summary`, the two checks
     `AGENTS.md` tells it to run. Ask for a `rive <dir> --screenshot` when you want to
     see it.
@@ -42,6 +42,10 @@ Each Rive project includes instructions that teach coding agents how to work wit
     > Build a weather card: a rounded panel with the city name, a temperature
     > readout, and an icon that animates when it rains. Bind the temperature to a
     > view model property so the host app can set it.
+
+    Scripts in a new project are AnimaScript, which not every runtime supports yet. See
+    [Choosing a script language](/cli/getting-started#choosing-a-script-language) before
+    you ask for scripts.
   </Step>
 </Steps>
 

@@ -54,9 +54,10 @@ Install the Rive CLI, create a project, and open the live preview. By the end of
     timeline, and a state machine that plays it on load. A shape you add and key
     starts animating without any further setup.
 
-    Everything else you drop in the folder is picked up by extension: `.luau`
-    scripts, `.wgsl` shaders, images and fonts. The generated `rive.yaml` sets `name`
-    and turns the build logs on; everything else in
+    Everything else you drop in the folder is picked up by extension: `.as`
+    scripts, `.wgsl` shaders, images, and fonts. The generated `rive.yaml` sets `name`,
+    turns the build logs on, and sets the
+    [script language](#choosing-a-script-language) to AnimaScript. Everything else in
     [rive.yaml](/cli/reference/project-config) is optional.
   </Step>
 
@@ -76,6 +77,29 @@ Install the Rive CLI, create a project, and open the live preview. By the end of
 
 To build without opening a window, use `rive myproject --publish`, which creates a signed `.riv`. To check that the
 project compiles without writing anything, use the `--verify` flag instead.
+
+## Choosing a script language
+
+Scripts are optional. A project runs scripts in one language, set by the
+[`scripting`](/cli/reference/project-config#keys) key in `rive.yaml`:
+
+| Language | Files | `scripting` |
+|---|---|---|
+| [AnimaScript](/scripting/animascript/api-reference/overview), used by new projects | `.as` | `wasm` |
+| [Luau](/scripting/getting-started) | `.luau` | `bytecode` |
+
+<Warning>
+AnimaScript runs in the canvas and WebGL2 versions of the web and React runtimes. It
+doesn't run yet in Flutter, Apple, Android, React Native, Unity, or Unreal. If your file
+has scripts and is going to one of those, set `scripting: bytecode` and write them in
+Luau. See [Feature Support](/feature-support) for the versions that support each language.
+</Warning>
+
+A folder that already holds Luau stays in Luau when you run `rive create` or
+`rive <project-dir> --init` in it, and a project made from an Editor file keeps that
+file's language. To move a Luau project to AnimaScript, run
+`rive port <project-dir> <new-dir>`. It writes a translated copy, keeps each `.luau` file
+beside its `.as` version, and lists anything you need to fix by hand.
 
 ## Starting from a file in your Rive account
 

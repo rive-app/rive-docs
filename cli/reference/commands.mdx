@@ -15,7 +15,7 @@ installed version.
 
 | Command | Does |
 |---|---|
-| `rive create` | Scaffold a Rive project locally. It creates the following: `rive.yaml`, `scene.rml`, `AGENTS.md`, `.gitignore` |
+| `rive create` | Scaffold a Rive project locally. It creates the following: `rive.yaml`, `scene.rml`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`. Scripts start in [AnimaScript](/cli/getting-started#choosing-a-script-language) |
 | `rive <project-dir>` | Open the preview window and rebuild as you edit. The directory defaults to `.` |
 | `rive login` | Sign in with your Rive account. Creates a Free Workspace if you aren't a member of any Workspace. See [`workspace`](#workspace) |
 | `rive logout` | Sign out |
@@ -80,7 +80,7 @@ These attach to whichever mode you chose.
 
 | Flag | Does |
 |---|---|
-| `--init` | Write `rive.yaml` if missing, then continue |
+| `--init` | Write `rive.yaml` if missing, then continue. Sets `scripting: wasm` unless the folder already holds Luau |
 | `--rev=<path>` | Also write an editor `.rev`. Needs `rive login`. Combines with `--publish[=local]`. On its own it builds without writing a `.riv`, then exits. Refused with `--verify`, `--test` and `--screenshot` |
 
 ### Capture
@@ -348,7 +348,7 @@ rive schema --search <text> # find a type or property by name, then pick one
 
 ```bash
 rive docs                 # the documentation index
-rive docs <topic>         # one topic, for example `layout` or `luau/protocols`
+rive docs <topic>         # one topic, for example `layout` or `animascript/protocols`
 ```
 
 | Flag | Does |

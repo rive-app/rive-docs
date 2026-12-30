@@ -15,7 +15,8 @@ one you choose into a directory you name:
 | `rml_triangle` | The smallest RML document: one artboard, one shape |
 | `rml_vm_input` | RML driven by view model data, with a script input |
 | `rml_split` | The same scene split across files: view models in `data/`, referenced by id from the scene |
-| `hello_rive` | The smallest layout script: draw a moving shape each frame |
+| `hello_rive` | The smallest layout script, in Luau: draw a moving shape each frame |
+| `hello_rive_as` | The same layout script in AnimaScript |
 | `pointer_reactive` | Making a scene follow the mouse: pointer to view model to data bind |
 | `input_demo` | Keyboard, text and gamepad events in a script |
 | `keyboard_menu` | A keyboard-driven menu with no script: named key filters on a focus node, view model triggers driving a state machine |
@@ -128,7 +129,7 @@ at a larger one.
 
 ## In CI
 
-`--verify` compiles everything and writes nothing. `--test` runs the project's Luau
+`--verify` compiles everything and writes nothing. `--test` runs the project's script
 tests. Both exit non-zero on failure, and `--format=json` gives you one JSON object
 on stdout with logs kept on stderr:
 

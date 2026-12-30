@@ -17,8 +17,8 @@ maintain.
 
 | Extension | Becomes |
 |---|---|
-| `.luau` | Scripts, both protocol scripts and importable modules |
-| `.as` | AnimaScript (new). Requires `scripting: wasm` |
+| `.as` | AnimaScript scripts, both protocol scripts and importable modules. Requires `scripting: wasm` |
+| `.luau` | Luau scripts, the same. Used when `scripting` is `bytecode` or missing |
 | `.wgsl` | Shaders, compiled to RSTB |
 | `.rml` | The scene. A project can hold any number of markup files, in any folders, and they compile as one document |
 | `.png` `.jpg` `.jpeg` `.webp` | Image assets |
@@ -31,9 +31,9 @@ ends up in the `.riv`. Assets embed when something references them, either a `fi
 in the RML or a lookup by name from a script. A font or image nothing uses adds nothing to
 the output.
 
-Scripts and shaders are the exception: every `.luau` and `.wgsl` in the scan is
-compiled into the file whether or not anything references it. Use `exclude` to keep
-one out.
+Scripts and shaders are the exception: every one in the scan is compiled whether or not
+anything references it, so an error in an unused script fails the build. Use `exclude` to
+keep one out.
 </Note>
 
 Markup files compile together, so an id declared in one file can be referenced from
@@ -51,7 +51,7 @@ Asset paths in RML are project-relative:
 ```xml
 <!-- inside <Rive>, alongside the artboards -->
 <FontAsset file="Montserrat.ttf" name="Montserrat" id="0:30"/>
-<ScriptAsset file="main.luau" name="main" id="0:80"/>
+<ScriptAsset file="main.as" name="main" id="0:80"/>
 ```
 
 A conventional project on disk:
@@ -60,8 +60,8 @@ A conventional project on disk:
 myproject/
   rive.yaml
   scene.rml
-  main.luau
-  mathutil.luau
+  main.as
+  mathutil.as
   Montserrat.ttf
   logo.png
   build/
@@ -72,7 +72,7 @@ myproject/
 ```yaml rive.yaml
 name: myproject
 main: main
-scripting: bytecode          # or "wasm", required for .as files
+scripting: wasm              # AnimaScript, or "bytecode" for Luau
 debugLevel: none             # none | medium | max
 optimizationLevel: max       # none | medium | max
 
@@ -138,8 +138,11 @@ expect. Name the artboard here instead.
 **`shaderOutputs`** — The shader backends compiled on publish, a list drawn from
 `msl`, `glsl`, `wgsl`, `hlsl` and `spirv`. Defaults to all of them.
 
-**`scripting`** — `bytecode` (the default) or `wasm`. `wasm` is required for `.as`
-AnimaScript files.
+**`scripting`** — `wasm` for AnimaScript or `bytecode` for Luau. A project runs one
+language, and a script in the other fails the build unless both versions sit side by side,
+as `rive port` leaves them. `rive create` and `--init` write `wasm`, unless the folder
+already holds Luau. Without the key, the project runs Luau. See
+[Choosing a script language](/cli/getting-started#choosing-a-script-language).
 
 These and `main` are what the Editor keeps on the file's `Backboard`. A fragment
 declares no `Backboard`, so they live here instead and the build synthesizes one from
@@ -155,7 +158,7 @@ there is no `.rml`. Sizes default to 800 x 800. `background` takes `#RRGGBB` or
 CLI cannot read is dropped without a warning, leaving the default `#FF1D1D1D`.
 
 **`artboards`** — The same settings as `artboard`, set per artboard. Key each entry by
-its layout script's path with `.luau` dropped, so `ui/panel.luau` is `ui/panel`.
+its layout script's path without the extension, so `ui/panel.as` is `ui/panel`.
 
 **`window.statusBar`** — `false` hides the preview window's
 [status bar](/cli/reference/status-bar) on a paid plan. Free and signed-out accounts
