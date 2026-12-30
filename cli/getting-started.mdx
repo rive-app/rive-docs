@@ -91,14 +91,15 @@ Scripts are optional. A project runs scripts in one language, set by the
 <Warning>
 AnimaScript runs in the canvas and WebGL2 versions of the web and React runtimes. It
 doesn't run yet in Flutter, Apple, Android, React Native, Unity, or Unreal. If your file
-has scripts and is going to one of those, set `scripting: bytecode` and write them in
-Luau. See [Feature Support](/feature-support) for the versions that support each language.
+has scripts and is going to one of those, set `scripting: bytecode` in `rive.yaml` and
+delete the AnimaScript line at the end of `AGENTS.md`, so your coding agent writes Luau
+too. See [Feature Support](/feature-support) for the versions that support each language.
 </Warning>
 
 A folder that already holds Luau stays in Luau when you run `rive create` or
 `rive <project-dir> --init` in it, and a project made from an Editor file keeps that
 file's language. To move a Luau project to AnimaScript, run
-`rive port <project-dir> <new-dir>`. It writes a translated copy, keeps each `.luau` file
+[`rive port`](/cli/reference/commands#port). It writes a translated copy, keeps each `.luau` file
 beside its `.as` version, and lists anything you need to fix by hand.
 
 ## Starting from a file in your Rive account
@@ -127,7 +128,7 @@ rive myproject
 
 The scene comes out as `scene.rml`, and every script, shader and asset is written as
 its own file, laid out the way the Editor's **Assets** panel had them. You also get
-the usual `rive.yaml`, `AGENTS.md` and `.gitignore`, so it is an ordinary project
+the usual `rive.yaml`, `AGENTS.md`, `CLAUDE.md`, and `.gitignore`, so it is an ordinary project
 from that point on.
 
 The project name has to be empty or new. Omit it and the `.rev`'s own name is used, so
@@ -149,8 +150,9 @@ when you sign in. Publishes from projects that aren't
 against it, because it's the only Workspace where you're an Editor.
 
 <Warning>
-A file containing scripts that is destined for the web must be built with
-`--publish`. Unsigned scripts are rejected by the CDN and the web runtimes. A file with no scripts is unaffected.
+A file with Luau scripts or shaders that is destined for the web must be built with
+`--publish`, which signs them. The CDN and the web runtimes reject unsigned ones.
+AnimaScript [needs no signature](/scripting/security#what-signing-guarantees).
 </Warning>
 
 `--publish` writes a `.riv` with no watermark when the Workspace the publish counts

@@ -32,8 +32,8 @@ in the RML or a lookup by name from a script. A font or image nothing uses adds 
 the output.
 
 Scripts and shaders are the exception: every one in the scan is compiled whether or not
-anything references it, so an error in an unused script fails the build. Use `exclude` to
-keep one out.
+anything references it, so an error in an unused one fails the build. An unused `.luau` or
+`.wgsl` also ends up in the file. An unused `.as` doesn't. Use `exclude` to keep one out.
 </Note>
 
 Markup files compile together, so an id declared in one file can be referenced from
@@ -174,7 +174,7 @@ and the preview window always contain everything. Four categories:
 
 | Category | Matches by |
 |---|---|
-| `scripts` | Module path, for Luau and WGSL |
+| `scripts` | Module path, for scripts and WGSL |
 | `artboards` | Name |
 | `assets` | Name |
 | `contents` | Asset bytes, keeping the asset referenced but unembedded |
@@ -187,8 +187,14 @@ directly. The tool writes this block: `rive create --from-remote-file` creates i
 `rive pull` and `rive library update` rewrite it, so do not hand-edit `fileId`,
 `libraryId` or `version`.
 
-The key is the library's name, lowercased, and it is also the label a `require` writes
-after `lib:`:
+The key is the library's name, lowercased, and it is also the label a script writes
+after `lib:`. In AnimaScript:
+
+```ts
+import { ink } from "lib:palette/ink";
+```
+
+In Luau:
 
 ```lua
 local ink = require('lib:palette/ink')
