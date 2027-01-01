@@ -15,13 +15,14 @@ installed version.
 
 | Command | Does |
 |---|---|
-| `rive create` | Scaffold a Rive project locally. It creates the following: `rive.yaml`, `scene.rml`, `AGENTS.md`, `.gitignore` |
+| `rive create` | Scaffold a Rive project locally. It creates the following: `rive.yaml`, `scene.rml`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`. Scripts start in [AnimaScript](/cli/getting-started#choosing-a-script-language) |
 | `rive <project-dir>` | Open the preview window and rebuild as you edit. The directory defaults to `.` |
 | `rive login` | Sign in with your Rive account. Creates a Free Workspace if you aren't a member of any Workspace. See [`workspace`](#workspace) |
 | `rive logout` | Sign out |
 | `rive whoami` | Show who you are signed in as |
 | `rive docs` | The CLI's own authoring documentation |
 | `rive samples` | Clone a runnable example project to your machine |
+| `rive port` | Write a Luau project or an editor `.rev` as an AnimaScript project |
 | `rive schema` | Look up types |
 | `rive inspect` | Print the resolved scene |
 | `rive build` | Ship the project as an Android or iOS app |
@@ -80,7 +81,7 @@ These attach to whichever mode you chose.
 
 | Flag | Does |
 |---|---|
-| `--init` | Write `rive.yaml` if missing, then continue |
+| `--init` | Write `rive.yaml` if missing, then continue. Sets `scripting: wasm` unless the folder already holds Luau |
 | `--rev=<path>` | Also write an editor `.rev`. Needs `rive login`. Combines with `--publish[=local]`. On its own it builds without writing a `.riv`, then exits. Refused with `--verify`, `--test` and `--screenshot` |
 
 ### Capture
@@ -329,6 +330,21 @@ rive create myproject --from-remote-file        # pick from a list
 rive create myproject --from-remote-file=512    # or name the file id
 ```
 
+### `port`
+
+```bash
+rive port <dir> <out-dir>        # translate a Luau project
+rive port <file.rev> <out-dir>   # translate an exported editor file
+```
+
+Writes an AnimaScript copy into `<out-dir>`, which must be empty or new, and leaves the
+original alone. The Luau project has to compile first. Each script's `.as` translation
+sits beside its `.luau` file, and `rive.yaml` is set to `scripting: wasm`, so the project
+runs the AnimaScript version.
+
+The CLI then builds the copy. If a script can't be translated or the build fails, it
+reports why and exits with code 1, and the copy is still there for you to fix.
+
 ### `schema`
 
 ```bash
@@ -348,7 +364,7 @@ rive schema --search <text> # find a type or property by name, then pick one
 
 ```bash
 rive docs                 # the documentation index
-rive docs <topic>         # one topic, for example `layout` or `luau/protocols`
+rive docs <topic>         # one topic, for example `layout` or `animascript/protocols`
 ```
 
 | Flag | Does |
