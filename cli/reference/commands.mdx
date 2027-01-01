@@ -56,7 +56,7 @@ you edit.
 | Flag | Does |
 |---|---|
 | `--verify` | Check the project without writing a `.riv`. Exit 1 on errors |
-| `--publish[=<target>]` | `local` (the default) writes a signed `.riv`. `web` builds, signs and publishes a hosted page. Needs `rive login`. See the note below for publishing without a watermark. Exit 1 on errors |
+| `--publish[=<target>]` | `local` (the default) writes a signed `.riv`. `web` builds, signs and publishes a hosted page. `presentation` shares a link where people play the file and comment. Needs `rive login`. See the note below for publishing without a watermark. Exit 1 on errors |
 | `--test` | Run `Tests` scripts. Exit 6 on failures |
 
 <Note>
@@ -282,12 +282,18 @@ Quote the `drag` value so the shell does not read `>` as a redirection.
 | `--quiet` | No terminal log, compiler errors included. Script `print` output and script errors still print. Read the exit code, `--format=json`, or `logs.problems` instead |
 | `--optimize` | Compile Luau at O2 instead of O1, and AnimaScript without its debugger line probes. Both run faster and are harder to debug |
 | `--no-status-bar` | Hide the window's [status bar](/cli/reference/status-bar). Paid plans only |
-| `--format=json` or `--format=human` | `human` is the default terminal log. `json` needs `--verify`, `--publish[=local]` or `--test`, and prints one JSON report object on stdout. `--json` is an alias for `--format=json` |
+| `--format=json` or `--format=human` | `human` is the default terminal log. `json` needs `--verify`, `--publish[=local]`, `--test`, or `=presentation` on `--publish`, `--unpublish`, or `--list-published`, and prints one JSON report object on stdout. `--json` is an alias for `--format=json` |
 
 ## Publishing to the web
 
 `--publish=web` builds, signs and hosts the project as a page anyone can open. See
 [Publishing to the web](/cli/publishing).
+
+## Sharing a presentation link
+
+`--publish=presentation` shares the project at a link where people play the file, change its
+data binding values, and comment. `--access=` sets who can open it. See
+[Sharing a presentation link](/cli/publishing#sharing-a-presentation-link).
 
 ## Preview window commands
 
