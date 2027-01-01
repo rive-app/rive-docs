@@ -99,4 +99,4 @@ On iOS, iPadOS, visionOS, and Mac Catalyst, **Tab** and the arrow keys don't [mo
 
 Rive waits for the State Machine to handle each key before deciding whether to pass it back to the platform. [Keyboard listeners](/editor/state-machine/listeners#keyboard) get the key before focus navigation does. For example, if Rive leaves **Tab** unhandled at the last element, the platform can move focus to the next native control.
 
-Full Keyboard Access and gamepad navigation outside tvOS fall outside the Apple runtime's focus support. Use [Semantics](/runtimes/apple/semantics) for VoiceOver.
+Rive doesn't move focus with Full Keyboard Access, or with a game controller outside tvOS. To send a controller's buttons and sticks to the state machine, see [Gamepad Input](/runtimes/apple/gamepad). Use [Semantics](/runtimes/apple/semantics) for VoiceOver.
