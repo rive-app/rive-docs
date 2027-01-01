@@ -1,0 +1,81 @@
+---
+title: "Sharing a Presentation Link"
+sidebarTitle: "Presentation Links"
+description: "Share a file at a link where people play it, try different values, and leave comments."
+---
+
+A presentation link opens a page on Rive Realm where people play your file, change its [data binding](/editor/data-binding/overview) values, and read the comments. They need a free Rive account to comment, but they don't need access to the file in the Editor.
+
+The page isn't listed anywhere on Rive Realm. Each file has one presentation link, and the link stays the same when you send a new version.
+
+![Presentation link in the Publish panel](/images/editor/publishing/presentation-link.png)
+
+<Note>
+  Every plan can share a link that anyone can open. Limiting who can open it needs a Voyager or Enterprise plan. [Learn more about our plans and pricing](https://rive.app/pricing?utm_source=docs&utm_medium=content).
+</Note>
+
+## Creating a presentation link
+
+You need edit access to the project that contains the file.
+
+<Steps>
+  <Step>
+    Click **Publish** in the toolbar and select **Presentation link**.
+  </Step>
+  <Step>
+    Select [who can open the link](#choosing-who-can-open-the-link) under **Who can open it**.
+  </Step>
+  <Step>
+    Click **Create presentation link**. The link is copied to your clipboard.
+  </Step>
+</Steps>
+
+To copy the link again later, open **Publish**, then click **Copy link** beside **Presentation link**.
+
+## Sending a new version
+
+The page keeps showing the version you last published, so changes you make in the Editor don't appear on their own. To send them, open **Publish** > **Presentation link** and click **Update to latest**. The link and its comments stay the same.
+
+## Choosing who can open the link
+
+| Option | Who can open the link |
+|---|---|
+| **Anyone with the link** | Anyone, with or without a Rive account |
+| **Workspace members** | Members of the file's Workspace, and people invited to the file |
+| **Anyone with a company email** | Anyone signed in to Rive with a verified email at the domain you enter |
+| **Anyone with the password** | Anyone who enters the password, with or without a Rive account |
+| **Off** | Nobody |
+
+**Off** appears once the link exists. To turn the link back on, select another option.
+
+For a company email or a password, enter the domain or password below the option. If the link already exists, click **Save** to apply it. Other changes to an existing link apply as soon as you select them. A password needs at least 8 characters, and changing it asks everyone for the new one. Domains where anyone can get an email address, such as gmail.com, aren't accepted.
+
+## Choosing which values people can change
+
+The **Controls** tab on the page lists the properties of the [view model](/editor/data-binding/view-models) bound to your main artboard. People can change its numbers, strings, booleans, colors, and enums, and fire its triggers. If the view model has more than one instance, they can switch between them.
+
+If the main artboard has no view model, the page has no **Controls** tab.
+
+## Porting Luau scripts
+
+Rive Realm plays AnimaScript only. If your file uses Luau scripts, the panel shows **Luau scripts aren't supported** when you create or update the link.
+
+<Steps>
+  <Step>
+    Click **Port scripts** to convert the file's Luau scripts to AnimaScript.
+  </Step>
+  <Step>
+    Play the file to check that it still works.
+  </Step>
+  <Step>
+    Click **Create presentation link** or **Update to latest** again.
+  </Step>
+</Steps>
+
+<Warning>
+  Porting switches the file to AnimaScript for everyone who edits it. A script that can't be ported stops running in the file, and the next version is published without it. To go back, undo the port.
+</Warning>
+
+If there is no **Port scripts** button, the panel can't port the remaining scripts. This happens when a script comes from a [library](/editor/libraries), is a Transition script, or already has an AnimaScript copy in the file.
+
+If some scripts could not be ported, or a ported script has errors, the panel tells you to see the console. Fix any errors before you create or update the link.
