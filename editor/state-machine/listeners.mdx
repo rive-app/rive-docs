@@ -146,7 +146,9 @@ To choose what triggers the listener, click **+** next to **Inputs** in the Insp
 
 Pick the **Text Input** tool in the toolbar and draw an editable text field. Draw it over a layout to add it to that layout.
 
-Use the **Text Input** section of the Inspector to set the field's font, colors, placeholder, selection color, background, and single line or multiline mode. Add a **Text Input** listener to react when text is entered while the field has focus. See [Text Input](/editor/text/text-input) for details.
+Use the **Text Input** section of the Inspector to set the field's font, colors, placeholder, selection color, background, and single line or multiline mode. See [Text Input](/editor/text/text-input) for details.
+
+The tool creates a Text Input component. **Text Input**, **Keyboard**, **Focus**, and **Blur** listeners on the component itself don't fire when someone clicks into the field and types, because the input inside the component holds the focus. To react to focus, add the listeners to the field's parent layout. See [Responding to text input](/editor/text/text-input#responding-to-text-input).
 
 ### Semantic Action
 
