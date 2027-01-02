@@ -29,9 +29,22 @@ On phones and tablets, Realm keeps the on-screen keyboard closed while someone p
     Add a boolean property named `wantsTextInput` to your default Artboard's View Model. Leave it `false` by default.
   </Step>
   <Step>
-    On the text field, add a **focus** listener that sets `wantsTextInput` to `true`, and a **blur** listener that sets it to `false`.
+    Select the [Text Input](/editor/text/text-input) field's parent layout. Use a layout that contains only this field, because its listeners respond to focus on anything inside it.
+  </Step>
+  <Step>
+    In the Inspector, click **+** in the **Focus** section, then turn off **Traversable**. Otherwise, **Tab** stops on the layout, where `wantsTextInput` is `true` but typing goes nowhere.
+  </Step>
+  <Step>
+    Add a **Focus** listener on the parent layout that sets `wantsTextInput` to `true`.
+  </Step>
+  <Step>
+    Add a **Blur** listener on the parent layout that sets `wantsTextInput` to `false`.
   </Step>
 </Steps>
+
+<Warning>
+Add the listeners to the parent layout, not the Text Input component. Listeners on the component don't fire when someone clicks into the field and types, so `wantsTextInput` stays `false`.
+</Warning>
 
 While `wantsTextInput` is `true`, Realm sends typing to your file, and phones and tablets open the keyboard.
 

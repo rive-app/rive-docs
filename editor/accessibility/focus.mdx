@@ -36,6 +36,8 @@ Any element in the hierarchy can receive focus once you add a focus node to it.
 
 <Tip>
   [Text inputs](/editor/state-machine/listeners#text-input) and other elements need focus before they can receive typed text or key presses. If a **Keyboard** or **Text Input** listener isn't firing, check that its target has a focus node.
+
+  The [Text Input component](/editor/text/text-input) is an exception. **Keyboard**, **Text Input**, **Focus**, and **Blur** listeners on the component itself don't fire when someone clicks into the field and types, because the input inside the component holds the focus. Adding a focus node to the component doesn't fix this. To react to focus, see [Responding to text input](/editor/text/text-input#responding-to-text-input).
 </Tip>
 
 ### Focus properties
